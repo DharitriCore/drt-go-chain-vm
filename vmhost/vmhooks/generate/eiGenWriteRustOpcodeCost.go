@@ -6,7 +6,7 @@ import (
 )
 
 const useStatements = `
-use sdrte::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize};
 
 `
 
@@ -20,13 +20,13 @@ func WriteRustOpcodeCost(out *eiGenWriter) {
 `)
 	out.WriteString(useStatements)
 	out.WriteString("#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]\n")
-	out.WriteString("#[sdrte(default)]\n")
+	out.WriteString("#[serde(default)]\n")
 	out.WriteString("pub struct OpcodeCost {\n")
 
 	costNames := LoadOpcodeNames().AllCostNames()
 
 	for _, opcode := range costNames {
-		out.WriteString(fmt.Sprintf("    #[sdrte(rename = \"%s\", default)]\n", opcode))
+		out.WriteString(fmt.Sprintf("    #[serde(rename = \"%s\", default)]\n", opcode))
 		out.WriteString(fmt.Sprintf("    pub opcode_%s: u32,\n", strings.ToLower(opcode)))
 	}
 
