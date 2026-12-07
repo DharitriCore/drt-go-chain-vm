@@ -17,7 +17,7 @@ endif
 
 test:
 	go clean -cache -testcache
-	VMOAECUTOR="wasmer2" go test ./...
+	VMEXECUTOR="wasmer2" go test ./...
 	$(MAKE) test-wasmer2-amd64
 
 # TODO(advisory): remove this target, and its call in `test`, when the advisory is published and CI runs again
@@ -26,11 +26,11 @@ test:
 # `go test ./...` above already runs it natively, or it can't tell (arm64).
 test-wasmer2-amd64:
 ifeq ($(shell uname -s)-$(shell uname -m),Darwin-arm64)
-	CGO_ENABLED=1 GOARCH=amd64 VMOAECUTOR="wasmer2" go test -run ClzCtz -count=1 ./wasmer2
+	CGO_ENABLED=1 GOARCH=amd64 VMEXECUTOR="wasmer2" go test -run ClzCtz -count=1 ./wasmer2
 endif
 
 test-w2: clean
-	VMOAECUTOR="wasmer2" go test ./...
+	VMEXECUTOR="wasmer2" go test ./...
 
 test-v: clean
 	go test ./... -v

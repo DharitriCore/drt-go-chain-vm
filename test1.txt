@@ -1,21 +1,21 @@
 go clean -cache -testcache
-VMOAECUTOR="wasmer2" go test ./...
+VMEXECUTOR="wasmer2" go test ./...
 ?   	github.com/DharitriCore/drt-go-chain-vm/cmd/scenariostest	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/cmd/testgen/dns	[no test files]
-ok  	github.com/DharitriCore/drt-go-chain-vm/config	0.012s
+ok  	github.com/DharitriCore/drt-go-chain-vm/config	0.011s
 ?   	github.com/DharitriCore/drt-go-chain-vm/crypto	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/crypto/factory	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/crypto/hashing	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/crypto/signing	[no test files]
-ok  	github.com/DharitriCore/drt-go-chain-vm/crypto/signing/bls	0.106s
+ok  	github.com/DharitriCore/drt-go-chain-vm/crypto/signing/bls	0.056s
 ?   	github.com/DharitriCore/drt-go-chain-vm/crypto/signing/ed25519	[no test files]
-ok  	github.com/DharitriCore/drt-go-chain-vm/crypto/signing/secp256	0.017s
+ok  	github.com/DharitriCore/drt-go-chain-vm/crypto/signing/secp256	0.019s
 ?   	github.com/DharitriCore/drt-go-chain-vm/executor	[no test files]
-ok  	github.com/DharitriCore/drt-go-chain-vm/executor/wrapper	0.014s
-ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.3	0.013s
-ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.4	0.009s
-ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.5	0.007s
-ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/dex/v0.1	0.011s
+ok  	github.com/DharitriCore/drt-go-chain-vm/executor/wrapper	0.012s
+ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.3	0.017s
+ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.4	0.013s
+ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.5	0.015s
+ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/dex/v0.1	0.015s
 ?   	github.com/DharitriCore/drt-go-chain-vm/fuzz/util	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/fuzz/weightedroulette	[no test files]
 --- FAIL: TestBigIntArith (0.00s)
@@ -52,7 +52,7 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/dex/v0.1	0.011s
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x11bc8a0)}
         	Test:       	TestBigUintShift
 FAIL
-FAIL	github.com/DharitriCore/drt-go-chain-vm/integrationTests/features	0.030s
+FAIL	github.com/DharitriCore/drt-go-chain-vm/integrationTests/features	0.042s
 Scenario: adder/scenarios/adder.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 1. Skipped: 0.
 --- FAIL: TestRustAdderLog (0.01s)
@@ -61,11 +61,11 @@ Done. Passed: 0. Failed: 1. Skipped: 0.
 Scenario: adder/scenarios/adder.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: adder/scenarios/interactor_trace.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 2. Skipped: 0.
---- FAIL: TestRustAdder (0.01s)
+--- FAIL: TestRustAdder (0.02s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: factorial/scenarios/factorial.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 1. Skipped: 0.
---- FAIL: TestRustFactorial (0.00s)
+--- FAIL: TestRustFactorial (0.01s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: erc20-rust/scenarios/allowance_CallerCaller.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: erc20-rust/scenarios/allowance_CallerOther.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -125,7 +125,7 @@ Scenario: erc20-rust/scenarios/transfer_Other-Positive.scen.json ...   [31mFAIL
 Scenario: erc20-rust/scenarios/transfer_Other-StillNoOverflow.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: erc20-rust/scenarios/transfer_Other-Zero.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 57. Skipped: 0.
---- FAIL: TestRustErc20 (0.14s)
+--- FAIL: TestRustErc20 (0.20s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: erc20-c/allowance_CallerCaller.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: erc20-c/allowance_CallerOther.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -185,7 +185,7 @@ Scenario: erc20-c/transfer_Other-Positive.scen.json ...   [31mFAIL:[0m the exe
 Scenario: erc20-c/transfer_Other-StillNoOverflow.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: erc20-c/transfer_Other-Zero.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 57. Skipped: 0.
---- FAIL: TestCErc20 (0.12s)
+--- FAIL: TestCErc20 (0.11s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: digital-cash/scenarios/claim-dcdt.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: digital-cash/scenarios/claim-fees.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -202,7 +202,7 @@ Scenario: digital-cash/scenarios/withdraw-dcdt.scen.json ...   [31mFAIL:[0m th
 Scenario: digital-cash/scenarios/withdraw-multi-dcdt.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: digital-cash/scenarios/withdraw-rewa.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 14. Skipped: 0.
---- FAIL: TestDigitalCash (0.05s)
+--- FAIL: TestDigitalCash (0.07s)
     scenariosTestCommon.go:175: some tests failed
 --- FAIL: TestDCDTMultiTransferOnCallback (0.00s)
     scenariosTestCommon.go:175: the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -226,11 +226,11 @@ Scenario: multisig/scenarios/sendDcdt.scen.json ...   [31mFAIL:[0m the executo
 Scenario: multisig/scenarios/upgrade.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: multisig/scenarios/upgrade_from_source.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 14. Skipped: 3.
---- FAIL: TestMultisig (0.07s)
+--- FAIL: TestMultisig (0.06s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: dns/scenarios/main.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 1. Skipped: 0.
---- FAIL: TestDnsContract (0.00s)
+--- FAIL: TestDnsContract (0.01s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: crowdfunding-dcdt/scenarios/_generated_fund.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: crowdfunding-dcdt/scenarios/_generated_init.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -249,12 +249,12 @@ Scenario: crowdfunding-dcdt/scenarios/rewa-crowdfunding-fund-too-late.scen.json 
 Scenario: crowdfunding-dcdt/scenarios/rewa-crowdfunding-fund.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: crowdfunding-dcdt/scenarios/rewa-crowdfunding-init.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 16. Skipped: 0.
---- FAIL: TestCrowdfundingDcdt (0.10s)
+--- FAIL: TestCrowdfundingDcdt (0.17s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: wrewa-swap/scenarios/unwrap_rewa.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: wrewa-swap/scenarios/wrap_rewa.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 2. Skipped: 0.
---- FAIL: TestWRewaSwap (0.01s)
+--- FAIL: TestWRewaSwap (0.03s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: ping-pong-rewa/scenarios/ping-pong-call-get-user-addresses.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: ping-pong-rewa/scenarios/ping-pong-call-ping-after-deadline.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -274,7 +274,7 @@ Scenario: ping-pong-rewa/scenarios/ping-pong-call-pong-without-ping.scen.json ..
 Scenario: ping-pong-rewa/scenarios/ping-pong-call-pong.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: ping-pong-rewa/scenarios/ping-pong-init.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 17. Skipped: 0.
---- FAIL: TestPingPongRewa (0.09s)
+--- FAIL: TestPingPongRewa (0.06s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: attestation-rust/scenarios/main.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 1. Skipped: 0.
@@ -351,7 +351,7 @@ Scenario: delegation/v0_2/unexpected/withdrawUnexpectedBalance_not_owner.scen.js
 Scenario: delegation/v0_2/unstake/stake_unstake_1.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: delegation/v0_2/unstake/stake_unstake_over.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 60. Skipped: 0.
---- FAIL: TestDelegation_v0_2 (0.08s)
+--- FAIL: TestDelegation_v0_2 (0.09s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: delegation/v0_3/test/fuzz_gen_purchase_stake_rewards_issue.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: delegation/v0_3/test/fuzz_gen_unstake.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -485,7 +485,7 @@ Scenario: executor-errors/scenarios/hardened/deploy-unknown-section.scen.json ..
 Scenario: executor-errors/scenarios/hardened/deploy-valid.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: executor-errors/scenarios/hardened/deploy-validation-error.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 42. Skipped: 0.
---- FAIL: TestExecutorErrorsHardened (0.18s)
+--- FAIL: TestExecutorErrorsHardened (0.17s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: erc20-c/allowance_CallerCaller.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: erc20-c/allowance_CallerOther.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -603,7 +603,7 @@ Scenario: erc20-c/transfer_Other-Positive.scen.json ...   [31mFAIL:[0m the exe
 Scenario: erc20-c/transfer_Other-StillNoOverflow.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: erc20-c/transfer_Other-Zero.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 57. Skipped: 0.
---- FAIL: TestCErc20Executors_TwiceW1ThenTwiceW2 (0.22s)
+--- FAIL: TestCErc20Executors_TwiceW1ThenTwiceW2 (0.20s)
     scenariosTestCommon.go:175: some tests failed
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/alloc-features/scenarios/alloc_mem_fail.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -630,7 +630,7 @@ Scenario: features/alloc-features/scenarios/storage_address.scen.json ...   [31
 Scenario: features/alloc-features/scenarios/storage_opt_address.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/alloc-features/scenarios/storage_vec_u8.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 23. Skipped: 0.
---- FAIL: TestRustAllocFeatures (0.07s)
+--- FAIL: TestRustAllocFeatures (0.08s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/barnard-features/scenarios/block_info_ms.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/barnard-features/scenarios/code_hash.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -744,7 +744,7 @@ Scenario: features/basic-features/scenarios/struct_eq.scen.json ...   [31mFAIL:
 Scenario: features/basic-features/scenarios/timelock_mapper.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/basic-features/scenarios/timelock_mapper_at_address.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 104. Skipped: 2.
---- FAIL: TestRustBasicFeaturesLatest (1.87s)
+--- FAIL: TestRustBasicFeaturesLatest (1.83s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/basic-features/scenarios/big_int_from_i64.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/basic-features/scenarios/big_int_to_i64.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -853,7 +853,7 @@ Scenario: features/basic-features/scenarios/struct_eq.scen.json ...   [31mFAIL:
 Scenario: features/basic-features/scenarios/timelock_mapper.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/basic-features/scenarios/timelock_mapper_at_address.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 104. Skipped: 2.
---- FAIL: TestRustBasicFeaturesBarnard (1.93s)
+--- FAIL: TestRustBasicFeaturesBarnard (2.06s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/basic-features-no-small-int-api/scenarios/echo_i32.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/basic-features-no-small-int-api/scenarios/echo_i64.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -875,7 +875,7 @@ Scenario: features/basic-features-no-small-int-api/scenarios/storage_u64_bad.sce
 Scenario: features/basic-features-no-small-int-api/scenarios/storage_usize.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/basic-features-no-small-int-api/scenarios/storage_usize_bad.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 19. Skipped: 0.
---- FAIL: TestRustBasicFeaturesNoSmallIntApi (0.06s)
+--- FAIL: TestRustBasicFeaturesNoSmallIntApi (0.07s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/basic-features-legacy/scenarios/block_info_legacy.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/basic-features-legacy/scenarios/count_ones_legacy.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -912,7 +912,7 @@ Scenario: features/basic-features-legacy/scenarios/storage_reserved_legacy.scen.
 Scenario: features/basic-features-legacy/scenarios/storage_usize_legacy.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/basic-features-legacy/scenarios/storage_vec_u8_legacy.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 34. Skipped: 0.
---- FAIL: TestRustBasicFeaturesLegacy (0.11s)
+--- FAIL: TestRustBasicFeaturesLegacy (0.12s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/big-float-features/scenarios/big_float_ln.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/big-float-features/scenarios/big_float_new_from_big_int.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -925,13 +925,13 @@ Scenario: features/big-float-features/scenarios/big_float_new_from_sci.scen.json
 Scenario: features/big-float-features/scenarios/big_float_operator_checks.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/big-float-features/scenarios/big_float_operators.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 10. Skipped: 0.
---- FAIL: TestRustBigFloatFeatures (0.06s)
+--- FAIL: TestRustBigFloatFeatures (0.07s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/managed-map-benchmark/scenarios/mmap_contains.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/managed-map-benchmark/scenarios/mmap_get.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/managed-map-benchmark/scenarios/mmap_remove.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 3. Skipped: 0.
---- FAIL: TestRustManagedMapBenchmark (0.01s)
+--- FAIL: TestRustManagedMapBenchmark (0.02s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/managed-map-features/scenarios/mmap_get.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/managed-map-features/scenarios/mmap_remove.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -1161,7 +1161,7 @@ Scenario: features/composability/scenarios/send_dcdt.scen.json ...   [31mFAIL:
 Scenario: features/composability/scenarios/send_dcdt_to_nonexisting_account.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/composability/scenarios/send_rewa.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Done. Passed: 0. Failed: 174. Skipped: 0.
---- FAIL: TestRustComposability (1.75s)
+--- FAIL: TestRustComposability (1.72s)
     scenariosTestCommon.go:175: some tests failed
 Scenario: features/formatted-message-features/scenarios/managed_error_message.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
 Scenario: features/formatted-message-features/scenarios/sc_format.scen.json ...   [31mFAIL:[0m the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25
@@ -1185,8 +1185,8 @@ Done. Passed: 0. Failed: 1. Skipped: 0.
 --- FAIL: TestWatTextContractDeployLegacy (0.01s)
     scenariosTestCommon.go:175: some tests failed
 FAIL
-FAIL	github.com/DharitriCore/drt-go-chain-vm/integrationTests/json	7.521s
-ok  	github.com/DharitriCore/drt-go-chain-vm/math	0.220s
+FAIL	github.com/DharitriCore/drt-go-chain-vm/integrationTests/json	7.729s
+ok  	github.com/DharitriCore/drt-go-chain-vm/math	0.259s
 ?   	github.com/DharitriCore/drt-go-chain-vm/mock/context	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/mock/contracts	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/scenario	[no test files]
@@ -1195,8 +1195,8 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/math	0.220s
 ?   	github.com/DharitriCore/drt-go-chain-vm/test/contracts/big-floats-2/generateRandomData	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/testcommon	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/testcommon/testexecutor	[no test files]
-ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost	0.011s
---- FAIL: TestAsyncContext_InitState_ResetsCallType (0.01s)
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost	0.019s
+--- FAIL: TestAsyncContext_InitState_ResetsCallType (0.00s)
     --- FAIL: TestAsyncContext_InitState_ResetsCallType/flag=false (0.00s)
         async_test.go:81: 
             	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/contexts/async_test.go:81
@@ -1538,8 +1538,14 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost	0.011s
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/contexts/runtime_test.go:775
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1253fd0)}
         	Test:       	TestRuntimeContext_MemLoadStoreVsInstanceStack
-[0;31mERROR[0m[2026-12-07 16:54:03.091]   PopSetActiveState RevertToSnapshot       [0;31merror[0m = revert to snapshot failed 
-[0;31mERROR[0m[2026-12-07 16:54:03.094]   invalid value for gas cost               [0;31mquadratic coefficient[0m = 2 [0;31mlinear coefficient[0m = 5 [0;31mconstant coefficient[0m = 6 [0;31mtrie depth[0m = 5 [0;31mmin gas cost[0m = 100 
+[0;31mERROR[0m[2026-12-07 17:10:09.047]   PopSetActiveState RevertToSnapshot       [0;31merror[0m = revert to snapshot failed 
+[0;31mERROR[0m[2026-12-07 17:10:09.048]   invalid value for gas cost               [0;31mquadratic coefficient[0m = 2 [0;31mlinear coefficient[0m = 5 [0;31mconstant coefficient[0m = 6 [0;31mtrie depth[0m = 5 [0;31mmin gas cost[0m = 100 
+--- FAIL: TestRuntimeContext_PopInstanceIfStackIsEmptyShouldNotPanic (0.01s)
+    runtime_test.go:66: 
+        	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/contexts/runtime_test.go:66
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/contexts/runtime_test.go:862
+        	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1253fd0)}
+        	Test:       	TestRuntimeContext_PopInstanceIfStackIsEmptyShouldNotPanic
 --- FAIL: TestRuntimeContext_PopDiscardIfStackIsEmptyShouldNotPanic (0.01s)
     runtime_test.go:66: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/contexts/runtime_test.go:66
@@ -1552,15 +1558,9 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost	0.011s
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/contexts/runtime_test.go:837
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1253fd0)}
         	Test:       	TestRuntimeContext_PopSetActiveStateIfStackIsEmptyShouldNotPanic
---- FAIL: TestRuntimeContext_PopInstanceIfStackIsEmptyShouldNotPanic (0.01s)
-    runtime_test.go:66: 
-        	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/contexts/runtime_test.go:66
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/contexts/runtime_test.go:862
-        	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1253fd0)}
-        	Test:       	TestRuntimeContext_PopInstanceIfStackIsEmptyShouldNotPanic
 FAIL
-FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/contexts	0.114s
-ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
+FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/contexts	0.113s
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.014s
 --- FAIL: TestBadContract_NoPanic_Memoryfault (0.00s)
     testHostBuilder.go:153: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -1740,7 +1740,7 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_benchmark_test.go:39
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
         	Test:       	Test_RunERC20Benchmark
---- FAIL: Test_RunERC20BenchmarkFail (0.00s)
+--- FAIL: Test_RunERC20BenchmarkFail (0.01s)
     execution_benchmark_test.go:259: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_benchmark_test.go:259
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_benchmark_test.go:68
@@ -1754,7 +1754,7 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_benchmark_test.go:55
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
         	Test:       	Test_WarmInstancesMemoryUsage
---- FAIL: Test_WarmInstancesFuzzyMemoryUsage (0.00s)
+--- FAIL: Test_WarmInstancesFuzzyMemoryUsage (0.01s)
     execution_benchmark_test.go:259: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_benchmark_test.go:259
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_benchmark_test.go:140
@@ -1837,7 +1837,7 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_builtin_test.go:235
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
         	Test:       	TestDCDT_GettersAPI_ExecuteAfterBuiltinCall
---- FAIL: TestGasUsed_AsyncCallManaged (0.01s)
+--- FAIL: TestGasUsed_AsyncCallManaged (0.00s)
     testHostBuilder.go:153: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
@@ -2630,7 +2630,7 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_test.go:3997
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
         	Test:       	TestExecution_WarmInstance_ExecutionStatus
---- FAIL: Test_RunDEXPairBenchmark (0.00s)
+--- FAIL: Test_RunDEXPairBenchmark (0.01s)
     execution_benchmark_test.go:259: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_benchmark_test.go:259
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/moa_benchmark_test.go:59
@@ -2669,7 +2669,7 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/newBloclchainHooks_test.go:113
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
         	Test:       	TestNewBlockchainHooks_EpochStartBlockRound
---- FAIL: TestHost_BUG240_CryptoEI_AddEC_InvalidHandle_NoPanic (0.00s)
+--- FAIL: TestHost_BUG240_CryptoEI_AddEC_InvalidHandle_NoPanic (0.01s)
     testHostBuilder.go:153: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
@@ -2677,14 +2677,111 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1593
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
         	Test:       	TestHost_BUG240_CryptoEI_AddEC_InvalidHandle_NoPanic
---- FAIL: TestHost_CreateContract_DefensiveCodeClone (0.01s)
+[0;31mERROR[0m[2026-12-07 17:10:18.336]   gas usage mismatch                       [0;31mtotal gas[0m = 64967 [0;31mgas provided[0m = 20000 
+--- FAIL: TestExecution_Call_Breakpoints_UserError (0.01s)
     testHostBuilder.go:153: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
         	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:238
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_test.go:1355
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-        	Test:       	TestHost_CreateContract_DefensiveCodeClone
+        	Test:       	TestExecution_Call_Breakpoints_UserError
+--- FAIL: TestHost_NonPayable_AsyncCalleeCheck (0.01s)
+    --- FAIL: TestHost_NonPayable_AsyncCalleeCheck/flag=false (0.01s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1200
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_NonPayable_AsyncCalleeCheck/flag=false
+    --- FAIL: TestHost_NonPayable_AsyncCalleeCheck/flag=true (0.01s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1200
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_NonPayable_AsyncCalleeCheck/flag=true
+--- FAIL: TestHost_DCDT_NilTokenData_Guards (0.01s)
+    testHostBuilder.go:153: 
+        	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1720
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1736
+        	            				/home/divesh/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64/src/runtime/asm_amd64.s:1771
+        	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+        	Test:       	TestHost_DCDT_NilTokenData_Guards
+    --- FAIL: TestHost_DCDT_NilTokenData_Guards/BigIntGetDCDTExternalBalance_sets_0_without_error (0.01s)
+        testing.go:1913: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+--- FAIL: TestHost_BigFloatPow_NegativeExponent (0.02s)
+    --- FAIL: TestHost_BigFloatPow_NegativeExponent/flag=false (0.01s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1895
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_BigFloatPow_NegativeExponent/flag=false
+    --- FAIL: TestHost_BigFloatPow_NegativeExponent/flag=true (0.01s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1895
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_BigFloatPow_NegativeExponent/flag=true
+--- FAIL: TestExecution_Call_Breakpoints (0.01s)
+    testHostBuilder.go:153: 
+        	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_test.go:1337
+        	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+        	Test:       	TestExecution_Call_Breakpoints
+--- FAIL: TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount (0.02s)
+    --- FAIL: TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount/flag=false (0.01s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1560
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount/flag=false
+    --- FAIL: TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount/flag=true (0.01s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1560
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount/flag=true
+--- FAIL: TestHost_IndirectDeployment_GasDeduction_Finding19 (0.02s)
+    --- FAIL: TestHost_IndirectDeployment_GasDeduction_Finding19/flag=false (0.01s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1329
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_IndirectDeployment_GasDeduction_Finding19/flag=false
+    --- FAIL: TestHost_IndirectDeployment_GasDeduction_Finding19/flag=true (0.01s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1329
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_IndirectDeployment_GasDeduction_Finding19/flag=true
 --- FAIL: TestHost_IsBuiltinFunctionCall_MalformedPrefix (0.02s)
     --- FAIL: TestHost_IsBuiltinFunctionCall_MalformedPrefix/flag=false (0.01s)
         testHostBuilder.go:153: 
@@ -2702,150 +2799,8 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
             	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:44
             	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
             	Test:       	TestHost_IsBuiltinFunctionCall_MalformedPrefix/flag=true
---- FAIL: TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount (0.01s)
-    --- FAIL: TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount/flag=false (0.00s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1560
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount/flag=false
-    --- FAIL: TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount/flag=true (0.01s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1560
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount/flag=true
---- FAIL: TestHost_NonPayable_AsyncCalleeCheck (0.01s)
-    --- FAIL: TestHost_NonPayable_AsyncCalleeCheck/flag=false (0.00s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1200
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_NonPayable_AsyncCalleeCheck/flag=false
-    --- FAIL: TestHost_NonPayable_AsyncCalleeCheck/flag=true (0.01s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1200
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_NonPayable_AsyncCalleeCheck/flag=true
---- FAIL: TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty (0.01s)
-    --- FAIL: TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty/flag=false (0.01s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:208
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty/flag=false
-    --- FAIL: TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty/flag=true (0.00s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:208
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty/flag=true
-[0;31mERROR[0m[2026-12-07 16:54:12.557]   gas usage mismatch                       [0;31mtotal gas[0m = 64967 [0;31mgas provided[0m = 20000 
---- FAIL: TestHost_IndirectDeployment_GasDeduction_Finding19 (0.01s)
-    --- FAIL: TestHost_IndirectDeployment_GasDeduction_Finding19/flag=false (0.00s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1329
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_IndirectDeployment_GasDeduction_Finding19/flag=false
-    --- FAIL: TestHost_IndirectDeployment_GasDeduction_Finding19/flag=true (0.00s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1329
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_IndirectDeployment_GasDeduction_Finding19/flag=true
-[0;31mERROR[0m[2026-12-07 16:54:12.560]   gas usage mismatch                       [0;31mtotal gas[0m = 25000 [0;31mgas provided[0m = 20000 
-[0;31mERROR[0m[2026-12-07 16:54:12.560]   gas usage mismatch                       [0;31mtotal gas[0m = 25000 [0;31mgas provided[0m = 20000 
---- FAIL: TestExecution_Call_Breakpoints_UserError (0.00s)
-    testHostBuilder.go:153: 
-        	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_test.go:1355
-        	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-        	Test:       	TestExecution_Call_Breakpoints_UserError
---- FAIL: TestExecution_Call_Breakpoints (0.01s)
-    testHostBuilder.go:153: 
-        	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_test.go:1337
-        	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-        	Test:       	TestExecution_Call_Breakpoints
---- FAIL: TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation (0.03s)
-    --- FAIL: TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport (0.01s)
-        --- FAIL: TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport/flag=false (0.01s)
-            testHostBuilder.go:153: 
-                	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:734
-                	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-                	Test:       	TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport/flag=false
-        --- FAIL: TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport/flag=true (0.01s)
-            testHostBuilder.go:153: 
-                	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:734
-                	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-                	Test:       	TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport/flag=true
---- FAIL: TestHost_DCDT_NilTokenData_Guards (0.00s)
-    testHostBuilder.go:153: 
-        	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1720
-        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1736
-        	            				/home/divesh/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64/src/runtime/asm_amd64.s:1771
-        	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-        	Test:       	TestHost_DCDT_NilTokenData_Guards
-    --- FAIL: TestHost_DCDT_NilTokenData_Guards/BigIntGetDCDTExternalBalance_sets_0_without_error (0.00s)
-        testing.go:1913: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
---- FAIL: TestHost_BigFloatPow_NegativeExponent (0.01s)
-    --- FAIL: TestHost_BigFloatPow_NegativeExponent/flag=false (0.00s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1895
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_BigFloatPow_NegativeExponent/flag=false
-    --- FAIL: TestHost_BigFloatPow_NegativeExponent/flag=true (0.00s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1895
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
-            	Test:       	TestHost_BigFloatPow_NegativeExponent/flag=true
 --- FAIL: TestHost_BigFloatFloorCeil_RoundingNearZero (0.01s)
-    --- FAIL: TestHost_BigFloatFloorCeil_RoundingNearZero/flag=false (0.00s)
+    --- FAIL: TestHost_BigFloatFloorCeil_RoundingNearZero/flag=false (0.01s)
         testHostBuilder.go:153: 
             	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
             	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
@@ -2861,8 +2816,53 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.012s
             	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:1834
             	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
             	Test:       	TestHost_BigFloatFloorCeil_RoundingNearZero/flag=true
+--- FAIL: TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty (0.01s)
+    --- FAIL: TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty/flag=false (0.00s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:208
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty/flag=false
+    --- FAIL: TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty/flag=true (0.00s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:208
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+            	Test:       	TestHost_Deploy_InitializesAsyncCallIDWhenTxHashEmpty/flag=true
+--- FAIL: TestHost_CreateContract_DefensiveCodeClone (0.01s)
+    testHostBuilder.go:153: 
+        	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+        	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/execution_hardening_test.go:238
+        	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+        	Test:       	TestHost_CreateContract_DefensiveCodeClone
+[0;31mERROR[0m[2026-12-07 17:10:18.359]   gas usage mismatch                       [0;31mtotal gas[0m = 25000 [0;31mgas provided[0m = 20000 
+[0;31mERROR[0m[2026-12-07 17:10:18.359]   gas usage mismatch                       [0;31mtotal gas[0m = 25000 [0;31mgas provided[0m = 20000 
+--- FAIL: TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation (0.02s)
+    --- FAIL: TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport (0.01s)
+        --- FAIL: TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport/flag=false (0.01s)
+            testHostBuilder.go:153: 
+                	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:734
+                	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+                	Test:       	TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport/flag=false
+        --- FAIL: TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport/flag=true (0.00s)
+            testHostBuilder.go:153: 
+                	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/advisory_fixes_test.go:734
+                	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1544da0)}
+                	Test:       	TestHost_VM08_DCDTBurnDeployAndNestedTransferValueIsolation/Deploy_RejectsInactiveReservedDCDTBurnExport/flag=true
 FAIL
-FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
+FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	8.909s
 --- FAIL: TestDisallowFloatTypesActivation (0.04s)
     --- FAIL: TestDisallowFloatTypesActivation/f32,_type_param (0.00s)
         testHostBuilder.go:153: 
@@ -3920,6 +3920,31 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_InvalidFunctionNames/separator_then_protected_name/hardening_true
 --- FAIL: TestDeploy_NoExportedFunctions (0.01s)
+    --- FAIL: TestDeploy_NoExportedFunctions/nothing_but_memory (0.00s)
+        --- FAIL: TestDeploy_NoExportedFunctions/nothing_but_memory/hardening_false (0.00s)
+            testHostBuilder.go:153: 
+                	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:103
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:92
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:82
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/instance_config_test.go:41
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
+                	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
+                	Test:       	TestDeploy_NoExportedFunctions/nothing_but_memory/hardening_false
+        --- FAIL: TestDeploy_NoExportedFunctions/nothing_but_memory/hardening_true (0.00s)
+            testHostBuilder.go:153: 
+                	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:103
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:92
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:82
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/instance_config_test.go:41
+                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
+                	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
+                	Test:       	TestDeploy_NoExportedFunctions/nothing_but_memory/hardening_true
     --- FAIL: TestDeploy_NoExportedFunctions/functions,_none_exported (0.00s)
         --- FAIL: TestDeploy_NoExportedFunctions/functions,_none_exported/hardening_false (0.00s)
             testHostBuilder.go:153: 
@@ -3970,32 +3995,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_NoExportedFunctions/other_exports_only/hardening_true
-    --- FAIL: TestDeploy_NoExportedFunctions/nothing_but_memory (0.00s)
-        --- FAIL: TestDeploy_NoExportedFunctions/nothing_but_memory/hardening_false (0.00s)
-            testHostBuilder.go:153: 
-                	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:103
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:92
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:82
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/instance_config_test.go:41
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
-                	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
-                	Test:       	TestDeploy_NoExportedFunctions/nothing_but_memory/hardening_false
-        --- FAIL: TestDeploy_NoExportedFunctions/nothing_but_memory/hardening_true (0.00s)
-            testHostBuilder.go:153: 
-                	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:103
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:92
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCreatorTest.go:82
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/instance_config_test.go:41
-                	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
-                	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
-                	Test:       	TestDeploy_NoExportedFunctions/nothing_but_memory/hardening_true
---- FAIL: TestDeploy_ReservedAndProtectedNames (0.04s)
+--- FAIL: TestDeploy_ReservedAndProtectedNames (0.03s)
     --- FAIL: TestDeploy_ReservedAndProtectedNames/upgradeContract (0.00s)
         --- FAIL: TestDeploy_ReservedAndProtectedNames/upgradeContract/hardening_false (0.00s)
             testHostBuilder.go:153: 
@@ -4171,7 +4171,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_ReservedAndProtectedNames/writeLog/hardening_true
-    --- FAIL: TestDeploy_ReservedAndProtectedNames/completedTxEvent (0.00s)
+    --- FAIL: TestDeploy_ReservedAndProtectedNames/completedTxEvent (0.01s)
         --- FAIL: TestDeploy_ReservedAndProtectedNames/completedTxEvent/hardening_false (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4221,8 +4221,8 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_ReservedAndProtectedNames/internalVMErrors/hardening_true
---- FAIL: TestDeploy_EndpointArity (0.04s)
-    --- FAIL: TestDeploy_EndpointArity/no_params,_no_result (0.01s)
+--- FAIL: TestDeploy_EndpointArity (0.02s)
+    --- FAIL: TestDeploy_EndpointArity/no_params,_no_result (0.00s)
         --- FAIL: TestDeploy_EndpointArity/no_params,_no_result/hardening_false (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4247,7 +4247,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_EndpointArity/no_params,_no_result/hardening_true
-    --- FAIL: TestDeploy_EndpointArity/i32_param (0.01s)
+    --- FAIL: TestDeploy_EndpointArity/i32_param (0.00s)
         --- FAIL: TestDeploy_EndpointArity/i32_param/hardening_false (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4272,7 +4272,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_EndpointArity/i32_param/hardening_true
-    --- FAIL: TestDeploy_EndpointArity/i64_param (0.01s)
+    --- FAIL: TestDeploy_EndpointArity/i64_param (0.00s)
         --- FAIL: TestDeploy_EndpointArity/i64_param/hardening_false (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4297,7 +4297,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_EndpointArity/i64_param/hardening_true
-    --- FAIL: TestDeploy_EndpointArity/two_params (0.01s)
+    --- FAIL: TestDeploy_EndpointArity/two_params (0.00s)
         --- FAIL: TestDeploy_EndpointArity/two_params/hardening_false (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4322,7 +4322,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_EndpointArity/two_params/hardening_true
-    --- FAIL: TestDeploy_EndpointArity/i32_result (0.01s)
+    --- FAIL: TestDeploy_EndpointArity/i32_result (0.00s)
         --- FAIL: TestDeploy_EndpointArity/i32_result/hardening_false (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4347,7 +4347,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_EndpointArity/i32_result/hardening_true
-    --- FAIL: TestDeploy_EndpointArity/i64_result (0.01s)
+    --- FAIL: TestDeploy_EndpointArity/i64_result (0.00s)
         --- FAIL: TestDeploy_EndpointArity/i64_result/hardening_false (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4372,7 +4372,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_EndpointArity/i64_result/hardening_true
-    --- FAIL: TestDeploy_EndpointArity/param_and_result (0.01s)
+    --- FAIL: TestDeploy_EndpointArity/param_and_result (0.00s)
         --- FAIL: TestDeploy_EndpointArity/param_and_result/hardening_false (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4397,7 +4397,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:44
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDeploy_EndpointArity/param_and_result/hardening_true
---- FAIL: TestDeploy_ImportedHookExportedAsEndpoint (0.01s)
+--- FAIL: TestDeploy_ImportedHookExportedAsEndpoint (0.00s)
     --- FAIL: TestDeploy_ImportedHookExportedAsEndpoint/hardening_false (0.00s)
         testHostBuilder.go:153: 
             	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4423,16 +4423,6 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
             	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
             	Test:       	TestDeploy_ImportedHookExportedAsEndpoint/hardening_true
 --- FAIL: TestCall_InvalidExports (0.01s)
-    --- FAIL: TestCall_InvalidExports/digit_start (0.00s)
-        testHostBuilder.go:153: 
-            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
-            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:227
-            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
-            	Test:       	TestCall_InvalidExports/digit_start
     --- FAIL: TestCall_InvalidExports/NUL_name (0.00s)
         testHostBuilder.go:153: 
             	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -4453,6 +4443,16 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
             	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:227
             	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
             	Test:       	TestCall_InvalidExports/separator
+    --- FAIL: TestCall_InvalidExports/digit_start (0.00s)
+        testHostBuilder.go:153: 
+            	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:129
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:122
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:154
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/instanceSmartContractCallerTest.go:140
+            	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/function_names_test.go:227
+            	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
+            	Test:       	TestCall_InvalidExports/digit_start
 --- FAIL: TestDeploy_ImportSignature (0.02s)
     --- FAIL: TestDeploy_ImportSignature/correct_signature (0.00s)
         testHostBuilder.go:153: 
@@ -5147,7 +5147,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
         	Test:       	TestTableLimits_NoTable
 --- FAIL: TestDisallowTextFormatActivation (0.04s)
-    --- FAIL: TestDisallowTextFormatActivation/text (0.01s)
+    --- FAIL: TestDisallowTextFormatActivation/text (0.00s)
         --- FAIL: TestDisallowTextFormatActivation/text/flag_off (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -5222,7 +5222,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/text_format_test.go:83
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDisallowTextFormatActivation/text_after_a_comment/flag_on
-    --- FAIL: TestDisallowTextFormatActivation/text_without_(module) (0.00s)
+    --- FAIL: TestDisallowTextFormatActivation/text_without_(module) (0.01s)
         --- FAIL: TestDisallowTextFormatActivation/text_without_(module)/flag_off (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -5247,7 +5247,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/text_format_test.go:83
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDisallowTextFormatActivation/text_without_(module)/flag_on
-    --- FAIL: TestDisallowTextFormatActivation/text_with_a_table_without_maximum (0.01s)
+    --- FAIL: TestDisallowTextFormatActivation/text_with_a_table_without_maximum (0.00s)
         --- FAIL: TestDisallowTextFormatActivation/text_with_a_table_without_maximum/flag_off (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -5297,7 +5297,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
                 	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/vmhost/hosttest/executor/text_format_test.go:83
                 	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
                 	Test:       	TestDisallowTextFormatActivation/not_wasm,_not_text/flag_on
-    --- FAIL: TestDisallowTextFormatActivation/wasm_magic,_wrong_version (0.00s)
+    --- FAIL: TestDisallowTextFormatActivation/wasm_magic,_wrong_version (0.01s)
         --- FAIL: TestDisallowTextFormatActivation/wasm_magic,_wrong_version/flag_off (0.00s)
             testHostBuilder.go:153: 
                 	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -5777,7 +5777,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	9.048s
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x12674d0)}
         	Test:       	TestWASMMiddleware_GlobalsUnreachable
 FAIL
-FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/executor	0.537s
+FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/executor	0.506s
 --- FAIL: TestExecution_PanicInGoWithSilentWasmer_SIGSEGV (0.00s)
     testHostBuilder.go:153: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/testcommon/testHostBuilder.go:153
@@ -5828,10 +5828,10 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/executor	0.537s
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x11a0630)}
         	Test:       	TestExecution_MultipleHostsPanicInGoWithSilentWasmer_TimeoutAndSIGSEGV
 FAIL
-FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/panictests	0.017s
+FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/panictests	0.016s
 ?   	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/tools	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/vmhost/mock	[no test files]
-ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/verifier	0.005s
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/verifier	0.004s
 ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhooks	0.005s
 ?   	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhooks/generate	[no test files]
 ?   	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhooks/generate/cmd	[no test files]
@@ -6260,7 +6260,7 @@ ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhooks	0.005s
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0x1275180)}
         	Test:       	TestManBuffers_StorageLoad
 FAIL
-FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhookstest	0.074s
+FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhookstest	0.078s
 --- FAIL: TestWasmer2ClzCtzStaleUpperHalf (0.00s)
     clz_ctz_stale_upper_half_test.go:60: 
         	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/wasmer2/clz_ctz_stale_upper_half_test.go:60
@@ -6347,7 +6347,7 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhookstest	0.074s
             	            				/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/wasmer2/instanceConfig_test.go:139
             	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0xdba9a0)}
             	Test:       	TestWasmer2Executor_StartFunction/disallowed:_compiled_code_from_before_the_change_is_refused
---- FAIL: TestWasmer2Executor_RefParams (0.01s)
+--- FAIL: TestWasmer2Executor_RefParams (0.00s)
     --- FAIL: TestWasmer2Executor_RefParams/disallowed:_rejected_before_compilation (0.00s)
         instanceConfig_test.go:178: 
             	Error Trace:	/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm/wasmer2/instanceConfig_test.go:178
@@ -6395,5 +6395,5 @@ FAIL	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhookstest	0.074s
         	Error:      	Expected nil, but got: &fmt.wrapError{msg:"the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header: header hash 0x50ee0dc79a9c8f8e, library hash 0x824c2c499a03eb25", err:(*errors.errorString)(0xdba9a0)}
         	Test:       	TestWasmer2Instance_ResetIsIdempotentAtMinimum
 FAIL
-FAIL	github.com/DharitriCore/drt-go-chain-vm/wasmer2	0.035s
+FAIL	github.com/DharitriCore/drt-go-chain-vm/wasmer2	0.034s
 FAIL

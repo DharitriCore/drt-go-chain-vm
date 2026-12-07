@@ -10,15 +10,15 @@ import (
 	"github.com/DharitriCore/drt-go-chain-vm/wasmer2"
 )
 
-// EnvVMOAECUTOR is the name of the environment variable that controls the default test executor
-var EnvVMOAECUTOR = "VMOAECUTOR"
+// EnvVMEXECUTOR is the name of the environment variable that controls the default test executor
+var EnvVMEXECUTOR = "VMEXECUTOR"
 
-// ExecWasmer2 is the value of the EnvVMOAECUTOR variable which selects Wasmer 2
+// ExecWasmer2 is the value of the EnvVMEXECUTOR variable which selects Wasmer 2
 var ExecWasmer2 = "wasmer2"
 
 var defaultExecutorString = ExecWasmer2
 
-// NewDefaultTestExecutorFactory instantiates an executor factory based on the $VMOAECUTOR environment variable
+// NewDefaultTestExecutorFactory instantiates an executor factory based on the $VMEXECUTOR environment variable
 func NewDefaultTestExecutorFactory(tb testing.TB) executor.ExecutorAbstractFactory {
 	execStr := getVMExecutorString()
 
@@ -35,7 +35,7 @@ func NewDefaultTestExecutorFactory(tb testing.TB) executor.ExecutorAbstractFacto
 }
 
 func getVMExecutorString() string {
-	execStr := os.Getenv(EnvVMOAECUTOR)
+	execStr := os.Getenv(EnvVMEXECUTOR)
 
 	if len(execStr) == 0 {
 		execStr = defaultExecutorString
