@@ -1,0 +1,4073 @@
+package vmhooks
+
+import (
+	"bytes"
+	"encoding/binary"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"math/big"
+	"strings"
+
+	"github.com/DharitriCore/drt-go-chain-core/core"
+	"github.com/DharitriCore/drt-go-chain-core/data/dcdt"
+	"github.com/DharitriCore/drt-go-chain-core/data/vm"
+	logger "github.com/DharitriCore/drt-go-chain-logger"
+	vmcommon "github.com/DharitriCore/drt-go-chain-vm-common"
+	"github.com/DharitriCore/drt-go-chain-vm-common/parsers"
+	"github.com/DharitriCore/drt-go-chain-vm/executor"
+	"github.com/DharitriCore/drt-go-chain-vm/math"
+	"github.com/DharitriCore/drt-go-chain-vm/vmhost"
+)
+
+const (
+	getSCAddressName                 = "getSCAddress"
+	getOwnerAddressName              = "getOwnerAddress"
+	getShardOfAddressName            = "getShardOfAddress"
+	isSmartContractName              = "isSmartContract"
+	getExternalBalanceName           = "getExternalBalance"
+	blockHashName                    = "blockHash"
+	transferValueName                = "transferValue"
+	transferDCDTExecuteName          = "transferDCDTExecute"
+	transferDCDTNFTExecuteName       = "transferDCDTNFTExecute"
+	multiTransferDCDTNFTExecuteName  = "multiTransferDCDTNFTExecute"
+	transferValueExecuteName         = "transferValueExecute"
+	createAsyncCallName              = "createAsyncCall"
+	setAsyncGroupCallbackName        = "setAsyncGroupCallback"
+	setAsyncContextCallbackName      = "setAsyncContextCallback"
+	getArgumentLengthName            = "getArgumentLength"
+	getArgumentName                  = "getArgument"
+	getFunctionName                  = "getFunction"
+	getNumArgumentsName              = "getNumArguments"
+	storageStoreName                 = "storageStore"
+	storageLoadLengthName            = "storageLoadLength"
+	storageLoadName                  = "storageLoad"
+	storageLoadFromAddressName       = "storageLoadFromAddress"
+	getCallerName                    = "getCaller"
+	checkNoPaymentName               = "checkNoPayment"
+	callValueName                    = "callValue"
+	getDCDTValueName                 = "getDCDTValue"
+	getDCDTTokenNameName             = "getDCDTTokenName"
+	getDCDTTokenNonceName            = "getDCDTTokenNonce"
+	getDCDTTokenTypeName             = "getDCDTTokenType"
+	getCallValueTokenNameName        = "getCallValueTokenName"
+	getDCDTValueByIndexName          = "getDCDTValueByIndex"
+	getDCDTTokenNameByIndexName      = "getDCDTTokenNameByIndex"
+	getDCDTTokenNonceByIndexName     = "getDCDTTokenNonceByIndex"
+	getDCDTTokenTypeByIndexName      = "getDCDTTokenTypeByIndex"
+	getCallValueTokenNameByIndexName = "getCallValueTokenNameByIndex"
+	getNumDCDTTransfersName          = "getNumDCDTTransfers"
+	getCurrentDCDTNFTNonceName       = "getCurrentDCDTNFTNonce"
+	writeLogName                     = "writeLog"
+	writeEventLogName                = "writeEventLog"
+	returnDataName                   = "returnData"
+	signalErrorName                  = "signalError"
+	getGasLeftName                   = "getGasLeft"
+	getDCDTBalanceName               = "getDCDTBalance"
+	getDCDTNFTNameLengthName         = "getDCDTNFTNameLength"
+	getDCDTNFTAttributeLengthName    = "getDCDTNFTAttributeLength"
+	getDCDTNFTURILengthName          = "getDCDTNFTURILength"
+	getDCDTTokenDataName             = "getDCDTTokenData"
+	getDCDTLocalRolesName            = "getDCDTLocalRoles"
+	validateTokenIdentifierName      = "validateTokenIdentifier"
+	executeOnDestContextName         = "executeOnDestContext"
+	executeOnSameContextName         = "executeOnSameContext"
+	executeReadOnlyName              = "executeReadOnly"
+	createContractName               = "createContract"
+	deployFromSourceContractName     = "deployFromSourceContract"
+	upgradeContractName              = "upgradeContract"
+	upgradeFromSourceContractName    = "upgradeFromSourceContract"
+	deleteContractName               = "deleteContract"
+	asyncCallName                    = "asyncCall"
+	getNumReturnDataName             = "getNumReturnData"
+	getReturnDataSizeName            = "getReturnDataSize"
+	getReturnDataName                = "getReturnData"
+	cleanReturnDataName              = "cleanReturnData"
+	deleteFromReturnDataName         = "deleteFromReturnData"
+	setStorageLockName               = "setStorageLock"
+	getStorageLockName               = "getStorageLock"
+	isStorageLockedName              = "isStorageLocked"
+	clearStorageLockName             = "clearStorageLock"
+	getBlockTimestampName            = "getBlockTimestamp"
+	getBlockTimestampMsName          = "getBlockTimestampMs"
+	getBlockNonceName                = "getBlockNonce"
+	getBlockRoundName                = "getBlockRound"
+	getBlockEpochName                = "getBlockEpoch"
+	getBlockRandomSeedName           = "getBlockRandomSeed"
+	getStateRootHashName             = "getStateRootHash"
+	getPrevBlockTimestampName        = "getPrevBlockTimestamp"
+	getPrevBlockTimestampMsName      = "getPrevBlockTimestampMs"
+	getPrevBlockNonceName            = "getPrevBlockNonce"
+	getPrevBlockRoundName            = "getPrevBlockRound"
+	getPrevBlockEpochName            = "getPrevBlockEpoch"
+	getPrevBlockRandomSeedName       = "getPrevBlockRandomSeed"
+	getOriginalTxHashName            = "getOriginalTxHash"
+	getCurrentTxHashName             = "getCurrentTxHash"
+	getPrevTxHashName                = "getPrevTxHash"
+	getBlockRoundTimeMsName          = "getBlockRoundTimeMs"
+	epochStartBlockTimestampMsName   = "epochStartBlockTimestampMs"
+	epochStartBlockNonceName         = "epochStartBlockNonce"
+	epochStartBlockRoundName         = "epochStartBlockRound"
+)
+
+type CreateContractCallType int
+
+const (
+	CreateContract = iota
+	DeployContract
+)
+
+// one memory page 64KB / 4 as min bytes per arguments
+const maxNumArgumentsFromMemory = 16000000
+const maxNumArgumentsFromMemoryCapped = 1024
+
+var logEEI = logger.GetOrCreate("vm/eei")
+
+func getDCDTTransferFromInputFailIfWrongIndex(host vmhost.VMHost, index int32) *vmcommon.DCDTTransfer {
+	dcdtTransfers := host.Runtime().GetVMInput().DCDTTransfers
+	if int32(len(dcdtTransfers))-1 < index || index < 0 {
+		FailExecution(host, vmhost.ErrInvalidTokenIndex)
+		return nil
+	}
+	return dcdtTransfers[index]
+}
+
+func failIfMoreThanOneDCDTTransfer(context *VMHooksImpl) bool {
+	runtime := context.GetRuntimeContext()
+	if len(runtime.GetVMInput().DCDTTransfers) > 1 {
+		FailExecution(context.GetVMHost(), vmhost.ErrTooManyDCDTTransfers)
+		return true
+	}
+	return false
+}
+
+// GetGasLeft VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetGasLeft() int64 {
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetGasLeft
+	err := metering.UseGasBoundedAndAddTracedGas(getGasLeftName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return 0
+	}
+
+	return int64(metering.GasLeft())
+}
+
+// GetSCAddress VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetSCAddress(resultOffset executor.MemPtr) {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetSCAddress
+	err := metering.UseGasBoundedAndAddTracedGas(getSCAddressName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	owner := runtime.GetContextAddress()
+	err = context.MemStore(resultOffset, owner)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+}
+
+// GetOwnerAddress VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetOwnerAddress(resultOffset executor.MemPtr) {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetOwnerAddress
+	err := metering.UseGasBoundedAndAddTracedGas(getOwnerAddressName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	owner, err := blockchain.GetOwnerAddress()
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	err = context.MemStore(resultOffset, owner)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+}
+
+// GetShardOfAddress VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetShardOfAddress(addressOffset executor.MemPtr) int32 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetShardOfAddress
+	err := metering.UseGasBoundedAndAddTracedGas(getShardOfAddressName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	address, err := context.MemLoadAddress(addressOffset)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(blockchain.GetShardOfAddress(address))
+}
+
+// IsSmartContract VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) IsSmartContract(addressOffset executor.MemPtr) int32 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.IsSmartContract
+	err := metering.UseGasBoundedAndAddTracedGas(isSmartContractName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	address, err := context.MemLoadAddress(addressOffset)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	isSmartContract := blockchain.IsSmartContract(address)
+
+	return int32(vmhost.BooleanToInt(isSmartContract))
+}
+
+// SignalError VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) SignalError(messageOffset executor.MemPtr, messageLength executor.MemLength) {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(signalErrorName)
+
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(messageLength))
+	gasToUse = math.AddUint64(gasToUse, metering.GasSchedule().BaseOpsAPICost.SignalError)
+
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		context.FailExecution(err)
+		return
+	}
+
+	message, err := context.MemLoad(messageOffset, messageLength)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	runtime.SignalUserError(string(message))
+}
+
+// GetExternalBalance VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetExternalBalance(addressOffset executor.MemPtr, resultOffset executor.MemPtr) {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetExternalBalance
+	err := metering.UseGasBoundedAndAddTracedGas(getExternalBalanceName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	address, err := context.MemLoadAddress(addressOffset)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	balance := blockchain.GetBalance(address)
+
+	err = context.MemStore(resultOffset, balance)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+}
+
+// GetBlockHash VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetBlockHash(nonce int64, resultOffset executor.MemPtr) int32 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockHash
+	err := metering.UseGasBoundedAndAddTracedGas(blockHashName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	hash := blockchain.BlockHash(uint64(nonce))
+	err = context.MemStore(resultOffset, hash)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	return 0
+}
+
+func getDCDTDataFromBlockchainHook(
+	context *VMHooksImpl,
+	addressOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	nonce int64,
+) (*dcdt.DCDigitalToken, error) {
+	metering := context.GetMeteringContext()
+	blockchain := context.GetBlockchainContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetExternalBalance
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil {
+		return nil, err
+	}
+
+	address, err := context.MemLoadAddress(addressOffset)
+	if err != nil {
+		return nil, err
+	}
+
+	tokenID, err := context.MemLoad(tokenIDOffset, tokenIDLen)
+	if err != nil {
+		return nil, err
+	}
+
+	dcdtToken, err := blockchain.GetDCDTToken(address, tokenID, uint64(nonce))
+	if err != nil {
+		return nil, err
+	}
+
+	return dcdtToken, nil
+}
+
+// GetDCDTBalance VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTBalance(
+	addressOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	nonce int64,
+	resultOffset executor.MemPtr,
+) int32 {
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(getDCDTBalanceName)
+
+	dcdtData, err := getDCDTDataFromBlockchainHook(context, addressOffset, tokenIDOffset, tokenIDLen, nonce)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	bytes := dcdtData.Value.Bytes()
+	err = context.MemStore(resultOffset, bytes)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(bytes))
+}
+
+// GetDCDTNFTNameLength VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTNFTNameLength(
+	addressOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	nonce int64,
+) int32 {
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(getDCDTNFTNameLengthName)
+
+	dcdtData, err := getDCDTDataFromBlockchainHook(context, addressOffset, tokenIDOffset, tokenIDLen, nonce)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(dcdtData.TokenMetaData.Name))
+}
+
+// GetDCDTNFTAttributeLength VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTNFTAttributeLength(
+	addressOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	nonce int64,
+) int32 {
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(getDCDTNFTAttributeLengthName)
+
+	dcdtData, err := getDCDTDataFromBlockchainHook(context, addressOffset, tokenIDOffset, tokenIDLen, nonce)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(dcdtData.TokenMetaData.Attributes))
+}
+
+// GetDCDTNFTURILength VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTNFTURILength(
+	addressOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	nonce int64,
+) int32 {
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(getDCDTNFTURILengthName)
+
+	dcdtData, err := getDCDTDataFromBlockchainHook(context, addressOffset, tokenIDOffset, tokenIDLen, nonce)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+	if len(dcdtData.TokenMetaData.URIs) == 0 {
+		return 0
+	}
+
+	return int32(len(dcdtData.TokenMetaData.URIs[0]))
+}
+
+// GetDCDTTokenData VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTTokenData(
+	addressOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	nonce int64,
+	valueHandle int32,
+	propertiesOffset executor.MemPtr,
+	hashOffset executor.MemPtr,
+	nameOffset executor.MemPtr,
+	attributesOffset executor.MemPtr,
+	creatorOffset executor.MemPtr,
+	royaltiesHandle int32,
+	urisOffset executor.MemPtr,
+) int32 {
+	managedType := context.GetManagedTypesContext()
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(getDCDTTokenDataName)
+
+	dcdtData, err := getDCDTDataFromBlockchainHook(context, addressOffset, tokenIDOffset, tokenIDLen, nonce)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	value := managedType.GetBigIntOrCreate(valueHandle)
+	value.Set(dcdtData.Value)
+
+	err = context.MemStore(propertiesOffset, dcdtData.Properties)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	err = context.MemStoreWithCopyGas(hashOffset, dcdtData.TokenMetaData.Hash)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+	err = context.MemStoreWithCopyGas(nameOffset, dcdtData.TokenMetaData.Name)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+	err = context.MemStoreWithCopyGas(attributesOffset, dcdtData.TokenMetaData.Attributes)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+	err = context.MemStore(creatorOffset, dcdtData.TokenMetaData.Creator)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	royalties := managedType.GetBigIntOrCreate(royaltiesHandle)
+	royalties.SetUint64(uint64(dcdtData.TokenMetaData.Royalties))
+
+	if len(dcdtData.TokenMetaData.URIs) > 0 {
+		err = context.MemStoreWithCopyGas(urisOffset, dcdtData.TokenMetaData.URIs[0])
+		if err != nil {
+			context.FailExecution(err)
+			return -1
+		}
+	}
+	return int32(len(dcdtData.Value.Bytes()))
+}
+
+// GetDCDTLocalRoles VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTLocalRoles(tokenIdHandle int32) int64 {
+	managedType := context.GetManagedTypesContext()
+	storage := context.GetStorageContext()
+	metering := context.GetMeteringContext()
+
+	tokenID, err := managedType.GetBytes(tokenIdHandle)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	dcdtRoleKeyPrefix := []byte(core.ProtectedKeyPrefix + core.DCDTRoleIdentifier + core.DCDTKeyIdentifier)
+	key := []byte(string(dcdtRoleKeyPrefix) + string(tokenID))
+
+	data, trieDepth, usedCache, err := storage.GetStorage(key)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	err = storage.UseGasForStorageLoad(
+		storageLoadName,
+		int64(trieDepth),
+		metering.GasSchedule().BaseOpsAPICost.StorageLoad,
+		usedCache)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	enableEpochsHandler := context.host.EnableEpochsHandler()
+	return getDCDTRoles(data, enableEpochsHandler.IsFlagEnabled(vmhost.CryptoOpcodesV2Flag))
+}
+
+// ValidateTokenIdentifier VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) ValidateTokenIdentifier(
+	tokenIdHandle int32,
+) int32 {
+	managedType := context.GetManagedTypesContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetArgument
+	err := metering.UseGasBoundedAndAddTracedGas(validateTokenIdentifierName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	tokenID, err := managedType.GetBytes(tokenIdHandle)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	if ValidateToken(tokenID) {
+		return 1
+	} else {
+		return 0
+	}
+
+}
+
+// TransferValue VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) TransferValue(
+	destOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+	length executor.MemLength) int32 {
+
+	host := context.GetVMHost()
+	runtime := host.Runtime()
+	metering := host.Metering()
+	output := host.Output()
+	metering.StartGasTracing(transferValueName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.TransferValue
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		context.FailExecution(err)
+		return 1
+	}
+
+	sender := runtime.GetContextAddress()
+	dest, err := context.MemLoadAddress(destOffset)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	valueBytes, err := context.MemLoad(valueOffset, vmhost.BalanceLen)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(length))
+	err = metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		context.FailExecution(err)
+		return 1
+	}
+
+	data, err := context.MemLoad(dataOffset, length)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	if host.IsBuiltinFunctionCall(data) {
+		context.FailExecution(vmhost.ErrTransferValueOnDCDTCall)
+		return 1
+	}
+
+	err = output.Transfer(dest, sender, 0, 0, big.NewInt(0).SetBytes(valueBytes), nil, data, vm.DirectCall)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	return 0
+}
+
+type indirectContractCallArguments struct {
+	dest      []byte
+	value     *big.Int
+	function  []byte
+	args      [][]byte
+	actualLen int32
+}
+
+func (context *VMHooksImpl) extractIndirectContractCallArgumentsWithValue(
+	host vmhost.VMHost,
+	destOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) (*indirectContractCallArguments, error) {
+	return context.extractIndirectContractCallArguments(
+		host,
+		destOffset,
+		valueOffset,
+		true,
+		functionOffset,
+		functionLength,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+}
+
+func (context *VMHooksImpl) extractIndirectContractCallArgumentsWithoutValue(
+	host vmhost.VMHost,
+	destOffset executor.MemPtr,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) (*indirectContractCallArguments, error) {
+	return context.extractIndirectContractCallArguments(
+		host,
+		destOffset,
+		0,
+		false,
+		functionOffset,
+		functionLength,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+}
+
+func (context *VMHooksImpl) extractIndirectContractCallArguments(
+	host vmhost.VMHost,
+	destOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	hasValueOffset bool,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) (*indirectContractCallArguments, error) {
+	dest, err := context.MemLoadAddress(destOffset)
+	if err != nil {
+		return nil, err
+	}
+
+	var value *big.Int
+
+	if hasValueOffset {
+		valueBytes, err := context.MemLoad(valueOffset, vmhost.BalanceLen)
+		if err != nil {
+			return nil, err
+		}
+		value = big.NewInt(0).SetBytes(valueBytes)
+	}
+
+	function, err := context.MemLoadWithCopyGas(functionOffset, functionLength)
+	if err != nil {
+		return nil, err
+	}
+
+	args, actualLen, err := context.getArgumentsFromMemory(
+		host,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &indirectContractCallArguments{
+		dest:      dest,
+		value:     value,
+		function:  function,
+		args:      args,
+		actualLen: actualLen,
+	}, nil
+}
+
+// TransferValueExecute VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) TransferValueExecute(
+	destOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	gasLimit int64,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	host := context.GetVMHost()
+	return context.TransferValueExecuteWithHost(
+		host,
+		destOffset,
+		valueOffset,
+		gasLimit,
+		functionOffset,
+		functionLength,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+}
+
+// TransferValueExecuteWithHost - transferValueExecute with host instead of pointer context
+func (context *VMHooksImpl) TransferValueExecuteWithHost(
+	host vmhost.VMHost,
+	destOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	gasLimit int64,
+	functionOffset executor.MemPtr,
+	functionLength int32,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	runtime := host.Runtime()
+	metering := host.Metering()
+	metering.StartGasTracing(transferValueExecuteName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.TransferValue
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		context.FailExecution(err)
+		return 1
+	}
+
+	callArgs, err := context.extractIndirectContractCallArgumentsWithValue(
+		host, destOffset, valueOffset, functionOffset, functionLength, numArguments, argumentsLengthOffset, dataOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	return TransferValueExecuteWithTypedArgs(
+		host,
+		callArgs.dest,
+		callArgs.value,
+		gasLimit,
+		callArgs.function,
+		callArgs.args,
+	)
+}
+
+// TransferValueExecuteWithTypedArgs - transferValueExecute with args already read from memory
+func TransferValueExecuteWithTypedArgs(
+	host vmhost.VMHost,
+	dest []byte,
+	value *big.Int,
+	gasLimit int64,
+	function []byte,
+	args [][]byte,
+) int32 {
+	runtime := host.Runtime()
+	metering := host.Metering()
+	output := host.Output()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.TransferValue
+	err := metering.UseGasBounded(gasToUse)
+
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return 1
+	}
+
+	sender := runtime.GetContextAddress()
+
+	var contractCallInput *vmcommon.ContractCallInput
+	if len(function) > 0 {
+		contractCallInput, err = prepareIndirectContractCallInput(
+			host,
+			sender,
+			value,
+			gasLimit,
+			dest,
+			function,
+			args,
+			gasToUse,
+			false,
+		)
+		if err != nil {
+			FailExecution(host, err)
+			return 1
+		}
+	}
+
+	if contractCallInput != nil {
+		if host.IsBuiltinFunctionName(contractCallInput.Function) {
+			FailExecution(host, vmhost.ErrNilDCDTData)
+			return 1
+		}
+	}
+
+	data := ""
+	if contractCallInput != nil {
+		data = makeCrossShardCallFromInput(contractCallInput.Function, contractCallInput.Arguments)
+	}
+
+	lastRound := host.Blockchain().LastRound()
+	if host.IsBuiltinFunctionCall([]byte(data)) &&
+		(runtime.FixRawHooksCopyGasLimits() ||
+			lastRound >= uint64(host.EnableEpochsHandler().GetActivationEpoch(vmhost.CheckBuiltInCallOnTransferValueAndFailExecutionFlag))) {
+		FailExecution(host, vmhost.ErrTransferValueOnDCDTCall)
+		return 1
+	}
+
+	if host.AreInSameShard(sender, dest) && contractCallInput != nil && host.Blockchain().IsSmartContract(dest) {
+		logEEI.Trace("REWA pre-transfer execution begin")
+		vmOutput, err := executeOnDestContextFromAPI(host, contractCallInput)
+		if err != nil {
+			logEEI.Trace("REWA pre-transfer execution failed", "error", err)
+			FailExecution(host, err)
+			return 1
+		}
+		host.CompleteLogEntriesWithCallType(vmOutput, vmhost.TransferAndExecuteString)
+
+		return 0
+	}
+
+	err = metering.UseGasBounded(uint64(gasLimit))
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return 1
+	}
+
+	if runtime.FixRawHooksCopyGasLimits() && len(data) > 0 {
+		persistGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(data)))
+		err = metering.UseGasBounded(persistGas)
+		if err != nil {
+			FailExecution(host, err)
+			return 1
+		}
+	}
+
+	err = output.Transfer(dest, sender, uint64(gasLimit), 0, value, nil, []byte(data), vm.DirectCall)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	return 0
+}
+
+func makeCrossShardCallFromInput(function string, arguments [][]byte) string {
+	var builder strings.Builder
+	builder.WriteString(function)
+	for _, arg := range arguments {
+		builder.WriteByte('@')
+		builder.WriteString(hex.EncodeToString(arg))
+	}
+
+	return builder.String()
+}
+
+// TransferDCDTExecute VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) TransferDCDTExecute(
+	destOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	valueOffset executor.MemPtr,
+	gasLimit int64,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+
+	return context.TransferDCDTNFTExecute(destOffset, tokenIDOffset, tokenIDLen, valueOffset, 0,
+		gasLimit, functionOffset, functionLength, numArguments, argumentsLengthOffset, dataOffset)
+}
+
+// TransferDCDTNFTExecute VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) TransferDCDTNFTExecute(
+	destOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	valueOffset executor.MemPtr,
+	nonce int64,
+	gasLimit int64,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	host := context.GetVMHost()
+	metering := host.Metering()
+	metering.StartGasTracing(transferDCDTNFTExecuteName)
+	return context.TransferDCDTNFTExecuteWithHost(
+		host,
+		destOffset,
+		tokenIDOffset,
+		tokenIDLen,
+		valueOffset,
+		nonce,
+		gasLimit,
+		functionOffset,
+		functionLength,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset)
+}
+
+// MultiTransferDCDTNFTExecute VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) MultiTransferDCDTNFTExecute(
+	destOffset executor.MemPtr,
+	numTokenTransfers int32,
+	tokenTransfersArgsLengthOffset executor.MemPtr,
+	tokenTransferDataOffset executor.MemPtr,
+	gasLimit int64,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	host := context.GetVMHost()
+	runtime := host.Runtime()
+	metering := host.Metering()
+	metering.StartGasTracing(multiTransferDCDTNFTExecuteName)
+
+	if numTokenTransfers == 0 {
+		FailExecution(host, vmhost.ErrFailedTransfer)
+		return 1
+	}
+
+	callArgs, err := context.extractIndirectContractCallArgumentsWithoutValue(
+		host, destOffset, functionOffset, functionLength, numArguments, argumentsLengthOffset, dataOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(callArgs.actualLen))
+	err = metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return 1
+	}
+
+	numArgsFromMemory := math.MulInt32(numTokenTransfers, parsers.ArgsPerTransfer)
+	transferArgs, _, err := context.getArgumentsFromMemory(
+		host,
+		numArgsFromMemory,
+		tokenTransfersArgsLengthOffset,
+		tokenTransferDataOffset,
+	)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	transfers := make([]*vmcommon.DCDTTransfer, numTokenTransfers)
+	for i := int32(0); i < numTokenTransfers; i++ {
+		tokenStartIndex := i * parsers.ArgsPerTransfer
+		transfer := &vmcommon.DCDTTransfer{
+			DCDTTokenName:  transferArgs[tokenStartIndex],
+			DCDTTokenNonce: big.NewInt(0).SetBytes(transferArgs[tokenStartIndex+1]).Uint64(),
+			DCDTValue:      big.NewInt(0).SetBytes(transferArgs[tokenStartIndex+2]),
+			DCDTTokenType:  uint32(core.Fungible),
+		}
+		if transfer.DCDTTokenNonce > 0 {
+			transfer.DCDTTokenType = uint32(core.NonFungible)
+		}
+		transfers[i] = transfer
+	}
+
+	return TransferDCDTNFTExecuteWithTypedArgs(
+		host,
+		callArgs.dest,
+		transfers,
+		gasLimit,
+		callArgs.function,
+		callArgs.args,
+	)
+}
+
+// TransferDCDTNFTExecuteWithHost contains only memory reading of arguments
+func (context *VMHooksImpl) TransferDCDTNFTExecuteWithHost(
+	host vmhost.VMHost,
+	destOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength,
+	valueOffset executor.MemPtr,
+	nonce int64,
+	gasLimit int64,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	runtime := host.Runtime()
+	metering := host.Metering()
+
+	tokenIdentifier, executeErr := context.MemLoad(tokenIDOffset, tokenIDLen)
+	if executeErr != nil {
+		FailExecution(host, executeErr)
+		return 1
+	}
+
+	callArgs, err := context.extractIndirectContractCallArgumentsWithValue(
+		host, destOffset, valueOffset, functionOffset, functionLength, numArguments, argumentsLengthOffset, dataOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(callArgs.actualLen))
+	err = metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return 1
+	}
+
+	transfer := &vmcommon.DCDTTransfer{
+		DCDTValue:      callArgs.value,
+		DCDTTokenName:  tokenIdentifier,
+		DCDTTokenNonce: uint64(nonce),
+		DCDTTokenType:  uint32(core.Fungible),
+	}
+	if nonce > 0 {
+		transfer.DCDTTokenType = uint32(core.NonFungible)
+	}
+	return TransferDCDTNFTExecuteWithTypedArgs(
+		host,
+		callArgs.dest,
+		[]*vmcommon.DCDTTransfer{transfer},
+		gasLimit,
+		callArgs.function,
+		callArgs.args,
+	)
+}
+
+// TransferDCDTNFTExecuteWithTypedArgs defines the actual transfer DCDT execute logic
+func TransferDCDTNFTExecuteWithTypedArgs(
+	host vmhost.VMHost,
+	dest []byte,
+	transfers []*vmcommon.DCDTTransfer,
+	gasLimit int64,
+	function []byte,
+	data [][]byte,
+) int32 {
+	return TransferDCDTNFTExecuteWithTypedArgsWithFailure(host, dest, transfers, gasLimit, function, data, true)
+}
+
+// TransferDCDTNFTExecuteWithTypedArgsWithFailure defines the actual transfer DCDT execute logic
+func TransferDCDTNFTExecuteWithTypedArgsWithFailure(
+	host vmhost.VMHost,
+	dest []byte,
+	transfers []*vmcommon.DCDTTransfer,
+	gasLimit int64,
+	function []byte,
+	data [][]byte,
+	withFailure bool,
+) int32 {
+	var executeErr error
+
+	runtime := host.Runtime()
+	metering := host.Metering()
+
+	output := host.Output()
+
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOpsAPICost.TransferValue, uint64(len(transfers)))
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return 1
+	}
+
+	sender := runtime.GetContextAddress()
+
+	var contractCallInput *vmcommon.ContractCallInput
+	if len(function) > 0 {
+		contractCallInput, executeErr = prepareIndirectContractCallInput(
+			host,
+			sender,
+			big.NewInt(0),
+			gasLimit,
+			dest,
+			function,
+			data,
+			gasToUse,
+			false,
+		)
+		if executeErr != nil {
+			FailExecution(host, executeErr)
+			return 1
+		}
+
+		contractCallInput.DCDTTransfers = transfers
+	}
+
+	snapshotBeforeTransfer := host.Blockchain().GetSnapshot()
+	if err = output.PushStateChecked(); err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	originalCaller := host.Runtime().GetOriginalCallerAddress()
+	transfersArgs := &vmhost.DCDTTransfersArgs{
+		Destination:    dest,
+		OriginalCaller: originalCaller,
+		Sender:         sender,
+		Transfers:      transfers,
+		SenderForExec:  sender,
+	}
+	gasLimitForExec, executeErr := output.TransferDCDT(transfersArgs, contractCallInput)
+	if executeErr != nil {
+		output.PopSetActiveState()
+		errRevert := host.Blockchain().RevertToSnapshot(snapshotBeforeTransfer)
+		if errRevert != nil {
+			FailExecution(host, errRevert)
+		}
+		if withFailure {
+			FailExecution(host, executeErr)
+		}
+		return 1
+	}
+
+	if host.AreInSameShard(sender, dest) && contractCallInput != nil && host.Blockchain().IsSmartContract(dest) {
+		contractCallInput.GasProvided = gasLimitForExec
+		contractCallInput.CallerAddr = sender
+		logEEI.Trace("DCDT post-transfer execution begin")
+		vmOutput, executeErr := executeOnDestContextFromAPI(host, contractCallInput)
+		if executeErr != nil {
+			logEEI.Trace("DCDT post-transfer execution failed", "error", executeErr)
+			output.PopSetActiveState()
+			errRevert := host.Blockchain().RevertToSnapshot(snapshotBeforeTransfer)
+			if errRevert != nil {
+				FailExecution(host, errRevert)
+			}
+			if vmOutput == nil || withFailure {
+				FailExecution(host, executeErr)
+			}
+			return 1
+		}
+
+		output.PopDiscard()
+		return 0
+	}
+
+	output.PopDiscard()
+	return 0
+}
+
+// TransferDCDTNFTExecuteByUserWithTypedArgs defines the actual transfer DCDT execute logic and execution
+func TransferDCDTNFTExecuteByUserWithTypedArgs(
+	host vmhost.VMHost,
+	callerForExecution []byte,
+	dest []byte,
+	transfers []*vmcommon.DCDTTransfer,
+	gasLimit int64,
+	function []byte,
+	data [][]byte,
+) int32 {
+	var executeErr error
+
+	runtime := host.Runtime()
+	metering := host.Metering()
+
+	output := host.Output()
+
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOpsAPICost.TransferValue, uint64(len(transfers)))
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	sender := runtime.GetContextAddress()
+
+	var contractCallInput *vmcommon.ContractCallInput
+	if len(function) > 0 {
+		contractCallInput, executeErr = prepareIndirectContractCallInput(
+			host,
+			sender,
+			big.NewInt(0),
+			gasLimit,
+			dest,
+			function,
+			data,
+			gasToUse,
+			false,
+		)
+		if executeErr != nil {
+			FailExecution(host, executeErr)
+			return 1
+		}
+
+		contractCallInput.DCDTTransfers = transfers
+	}
+	snapshotBeforeTransfer := host.Blockchain().GetSnapshot()
+	if err = output.PushStateChecked(); err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	originalCaller := host.Runtime().GetOriginalCallerAddress()
+	transfersArgs := &vmhost.DCDTTransfersArgs{
+		Destination:    dest,
+		OriginalCaller: originalCaller,
+		Sender:         sender,
+		Transfers:      transfers,
+		SenderForExec:  callerForExecution,
+	}
+	gasLimitForExec, executeErr := output.TransferDCDT(transfersArgs, contractCallInput)
+	if executeErr != nil {
+		output.PopSetActiveState()
+		errRevert := host.Blockchain().RevertToSnapshot(snapshotBeforeTransfer)
+		if errRevert != nil {
+			FailExecution(host, errRevert)
+		}
+		// no fail execution is needed here - transfer was not successful, returning error which can be treated at SC level
+		return 1
+	}
+
+	if host.AreInSameShard(sender, dest) && contractCallInput != nil && host.Blockchain().IsSmartContract(dest) {
+		contractCallInput.GasProvided = gasLimitForExec
+		contractCallInput.CallerAddr = callerForExecution
+		logEEI.Trace("DCDT post-transfer execution begin")
+		_, executeErr = executeOnDestContextFromAPI(host, contractCallInput)
+		if executeErr != nil {
+			logEEI.Trace("DCDT post-transfer execution failed, started transfer to user", "error", executeErr)
+			// in case of failed execution, the funds have to be moved to the user
+			returnTransferArgs := &vmhost.DCDTTransfersArgs{
+				Destination:      callerForExecution,
+				OriginalCaller:   originalCaller,
+				Sender:           dest,
+				Transfers:        transfers,
+				SenderForExec:    dest,
+				ReturnAfterError: true,
+			}
+			_, executeErr = output.TransferDCDT(returnTransferArgs, nil)
+			if executeErr != nil {
+				output.PopSetActiveState()
+				errRevert := host.Blockchain().RevertToSnapshot(snapshotBeforeTransfer)
+				if errRevert != nil {
+					FailExecution(host, errRevert)
+				}
+				// fail execution is needed here - tokens are at destination contract, so fail is needed to revert everything
+				FailExecution(host, executeErr)
+				return 1
+			}
+
+			output.PopDiscard()
+			return 1
+		}
+
+		output.PopDiscard()
+		return 0
+	}
+
+	output.PopDiscard()
+	return 0
+}
+
+// CreateAsyncCall VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) CreateAsyncCall(
+	destOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+	dataLength executor.MemLength,
+	successOffset executor.MemPtr,
+	successLength executor.MemLength,
+	errorOffset executor.MemPtr,
+	errorLength executor.MemLength,
+	gas int64,
+	extraGasForCallback int64,
+) int32 {
+	host := context.GetVMHost()
+	return context.CreateAsyncCallWithHost(
+		host,
+		destOffset,
+		valueOffset,
+		dataOffset,
+		dataLength,
+		successOffset,
+		successLength,
+		errorOffset,
+		errorLength,
+		gas,
+		extraGasForCallback)
+}
+
+// CreateAsyncCallWithHost - createAsyncCall with host instead of pointer
+func (context *VMHooksImpl) CreateAsyncCallWithHost(host vmhost.VMHost,
+	destOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+	dataLength executor.MemLength,
+	successOffset executor.MemPtr,
+	successLength executor.MemLength,
+	errorOffset executor.MemPtr,
+	errorLength executor.MemLength,
+	gas int64,
+	extraGasForCallback int64,
+) int32 {
+	metering := host.Metering()
+	runtime := host.Runtime()
+	metering.StartGasTracing(createAsyncCallName)
+
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	value, err := context.MemLoad(valueOffset, vmhost.BalanceLen)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	alreadyMetered := false
+	if runtime.FixRawHooksCopyGasLimits() && dataLength >= 0 && successLength >= 0 && errorLength >= 0 {
+		gasToUse := metering.GasSchedule().BaseOpsAPICost.CreateAsyncCall
+		if err = metering.UseGasBounded(gasToUse); err != nil {
+			FailExecution(host, err)
+			return 1
+		}
+		callbackNamesLen := math.AddUint64(uint64(successLength), uint64(errorLength))
+		if err = meterAsyncCallPayloadGas(metering, uint64(dataLength), callbackNamesLen, 0); err != nil {
+			FailExecution(host, err)
+			return 1
+		}
+		alreadyMetered = true
+	}
+
+	data, err := context.MemLoad(dataOffset, dataLength)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	successFunc, err := context.MemLoad(successOffset, successLength)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	errorFunc, err := context.MemLoad(errorOffset, errorLength)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	return createAsyncCallWithTypedArgs(host,
+		calledSCAddress,
+		value,
+		data,
+		successFunc,
+		errorFunc,
+		gas,
+		extraGasForCallback,
+		nil,
+		alreadyMetered)
+}
+
+func meterAsyncCallPayloadGas(metering vmhost.MeteringContext, dataLen, callbackNamesLen, closureLen uint64) error {
+	gasSchedule := metering.GasSchedule()
+	dataGas := math.MulUint64(gasSchedule.BaseOperationCost.PersistPerByte, dataLen)
+	copyGas := math.MulUint64(gasSchedule.BaseOperationCost.DataCopyPerByte, callbackNamesLen)
+	closureGas := math.MulUint64(gasSchedule.BaseOperationCost.PersistPerByte, closureLen)
+	extraGas := math.AddUint64(math.AddUint64(dataGas, copyGas), closureGas)
+	return metering.UseGasBounded(extraGas)
+}
+
+// CreateAsyncCallWithTypedArgs - createAsyncCall with arguments already read from memory
+func CreateAsyncCallWithTypedArgs(host vmhost.VMHost,
+	calledSCAddress []byte,
+	value []byte,
+	data []byte,
+	successFunc []byte,
+	errorFunc []byte,
+	gas int64,
+	extraGasForCallback int64,
+	callbackClosure []byte) int32 {
+	metering := host.Metering()
+	metering.StartGasTracing(createAsyncCallName)
+	return createAsyncCallWithTypedArgs(
+		host,
+		calledSCAddress,
+		value,
+		data,
+		successFunc,
+		errorFunc,
+		gas,
+		extraGasForCallback,
+		callbackClosure,
+		false,
+	)
+}
+
+func createAsyncCallWithTypedArgs(host vmhost.VMHost,
+	calledSCAddress []byte,
+	value []byte,
+	data []byte,
+	successFunc []byte,
+	errorFunc []byte,
+	gas int64,
+	extraGasForCallback int64,
+	callbackClosure []byte,
+	alreadyMetered bool) int32 {
+
+	metering := host.Metering()
+	runtime := host.Runtime()
+	async := host.Async()
+
+	if !alreadyMetered {
+		gasToUse := metering.GasSchedule().BaseOpsAPICost.CreateAsyncCall
+		err := metering.UseGasBounded(gasToUse)
+		if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+			FailExecution(host, err)
+			return 1
+		}
+
+		if runtime.FixRawHooksCopyGasLimits() {
+			callbackNamesLen := math.AddUint64(uint64(len(successFunc)), uint64(len(errorFunc)))
+			err = meterAsyncCallPayloadGas(metering, uint64(len(data)), callbackNamesLen, uint64(len(callbackClosure)))
+			if err != nil {
+				FailExecution(host, err)
+				return 1
+			}
+		}
+	}
+
+	asyncCall := &vmhost.AsyncCall{
+		Status:          vmhost.AsyncCallPending,
+		Destination:     calledSCAddress,
+		Data:            data,
+		ValueBytes:      value,
+		GasLimit:        uint64(gas),
+		SuccessCallback: string(successFunc),
+		ErrorCallback:   string(errorFunc),
+		GasLocked:       uint64(extraGasForCallback),
+		CallbackClosure: callbackClosure,
+	}
+
+	if asyncCall.HasDefinedAnyCallback() {
+		gasToUse := metering.GasSchedule().BaseOpsAPICost.SetAsyncCallback
+		err := metering.UseGasBounded(gasToUse)
+		if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+			FailExecution(host, err)
+			return 1
+		}
+	}
+
+	err := async.RegisterAsyncCall("", asyncCall)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	return 0
+}
+
+// SetAsyncContextCallback VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) SetAsyncContextCallback(
+	callback executor.MemPtr,
+	callbackLength executor.MemLength,
+	data executor.MemPtr,
+	dataLength executor.MemLength,
+	gas int64,
+) int32 {
+	host := context.GetVMHost()
+	runtime := host.Runtime()
+	metering := host.Metering()
+	async := host.Async()
+	metering.StartGasTracing(setAsyncContextCallbackName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.SetAsyncContextCallback
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return 1
+	}
+
+	fixLimits := runtime.FixRawHooksCopyGasLimits()
+	if fixLimits && callbackLength >= 0 && dataLength >= 0 {
+		copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(callbackLength))
+		persistGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(dataLength))
+		extraGas := math.AddUint64(copyGas, persistGas)
+		err = metering.UseGasBounded(extraGas)
+		if err != nil {
+			FailExecution(host, err)
+			return 1
+		}
+	}
+
+	callbackNameBytes, err := context.MemLoad(callback, callbackLength)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	dataBytes, err := context.MemLoad(data, dataLength)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	err = async.SetContextCallback(
+		string(callbackNameBytes),
+		dataBytes,
+		uint64(gas))
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	return 0
+}
+
+// UpgradeContract VMHooks implementation.
+// @autogenerate(VMHooks)
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) UpgradeContract(
+	destOffset executor.MemPtr,
+	gasLimit int64,
+	valueOffset executor.MemPtr,
+	codeOffset executor.MemPtr,
+	codeMetadataOffset executor.MemPtr,
+	length executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) {
+	host := context.GetVMHost()
+	runtime := host.Runtime()
+	metering := host.Metering()
+	metering.StartGasTracing(upgradeContractName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.CreateContract
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return
+	}
+
+	value, err := context.MemLoad(valueOffset, vmhost.BalanceLen)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	gasSchedule := metering.GasSchedule()
+	codeGasPreMetered := runtime.FixRawHooksCopyGasLimits() && length >= 0
+	if codeGasPreMetered {
+		gasToUse = math.MulUint64(gasSchedule.BaseOperationCost.DataCopyPerByte, uint64(length))
+		err = metering.UseGasBounded(gasToUse)
+		if err != nil {
+			FailExecution(host, err)
+			return
+		}
+	}
+
+	code, err := context.MemLoad(codeOffset, length)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	codeMetadata, err := context.MemLoad(codeMetadataOffset, vmhost.CodeMetadataLen)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	data, _, err := context.getArgumentsFromMemory(
+		host,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return
+	}
+
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	if !codeGasPreMetered {
+		gasToUse = math.MulUint64(gasSchedule.BaseOperationCost.DataCopyPerByte, uint64(length))
+		err = metering.UseGasBounded(gasToUse)
+		if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+			FailExecution(host, err)
+			return
+		}
+	}
+
+	upgradeContract(host, calledSCAddress, code, codeMetadata, value, data, gasLimit)
+}
+
+// UpgradeFromSourceContract VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) UpgradeFromSourceContract(
+	destOffset executor.MemPtr,
+	gasLimit int64,
+	valueOffset executor.MemPtr,
+	sourceContractAddressOffset executor.MemPtr,
+	codeMetadataOffset executor.MemPtr,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) {
+	host := context.GetVMHost()
+	runtime := host.Runtime()
+	metering := host.Metering()
+	metering.StartGasTracing(upgradeFromSourceContractName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.CreateContract
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return
+	}
+
+	value, err := context.MemLoad(valueOffset, vmhost.BalanceLen)
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+
+	sourceContractAddress, err := context.MemLoadAddress(sourceContractAddressOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+
+	codeMetadata, err := context.MemLoad(codeMetadataOffset, vmhost.CodeMetadataLen)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	data, _, err := context.getArgumentsFromMemory(
+		host,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return
+	}
+
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+
+	UpgradeFromSourceContractWithTypedArgs(
+		host,
+		sourceContractAddress,
+		calledSCAddress,
+		value,
+		data,
+		gasLimit,
+		codeMetadata,
+	)
+}
+
+// UpgradeFromSourceContractWithTypedArgs - upgradeFromSourceContract with args already read from memory
+func UpgradeFromSourceContractWithTypedArgs(
+	host vmhost.VMHost,
+	sourceContractAddress []byte,
+	destContractAddress []byte,
+	value []byte,
+	data [][]byte,
+	gasLimit int64,
+	codeMetadata []byte,
+) {
+	blockchain := host.Blockchain()
+
+	code, err := blockchain.GetCode(sourceContractAddress)
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+
+	upgradeContract(host, destContractAddress, code, codeMetadata, value, data, gasLimit)
+}
+
+func upgradeContract(
+	host vmhost.VMHost,
+	destContractAddress []byte,
+	code []byte,
+	codeMetadata []byte,
+	value []byte,
+	data [][]byte,
+	gasLimit int64,
+) {
+	runtime := host.Runtime()
+	metering := host.Metering()
+	gasSchedule := metering.GasSchedule()
+	minAsyncCallCost := math.AddUint64(
+		math.MulUint64(2, gasSchedule.BaseOpsAPICost.AsyncCallStep),
+		gasSchedule.BaseOpsAPICost.AsyncCallbackGasLock)
+	if gasLimit < 0 || uint64(gasLimit) < minAsyncCallCost {
+		runtime.SetRuntimeBreakpointValue(vmhost.BreakpointOutOfGas)
+		return
+	}
+
+	// Set up the async call as if it is not known whether the called SC
+	// is in the same shard with the caller or not. This will be later resolved
+	// by runtime.ExecuteAsyncCall().
+	args := make([][]byte, 2+len(data))
+	args[0] = code
+	args[1] = codeMetadata
+	copy(args[2:], data)
+	callData := makeCrossShardCallFromInput(vmhost.UpgradeFunctionName, args)
+
+	async := host.Async()
+	err := async.RegisterLegacyAsyncCall(
+		destContractAddress,
+		[]byte(callData),
+		value,
+	)
+	logEEI.Trace("upgradeContract", "error", err)
+
+	if errors.Is(err, vmhost.ErrNotEnoughGas) {
+		runtime.SetRuntimeBreakpointValue(vmhost.BreakpointOutOfGas)
+		return
+	}
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+}
+
+// DeleteContract VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) DeleteContract(
+	destOffset executor.MemPtr,
+	gasLimit int64,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) {
+	host := context.GetVMHost()
+	runtime := host.Runtime()
+	metering := host.Metering()
+	metering.StartGasTracing(deleteContractName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.CreateContract
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return
+	}
+
+	data, _, err := context.getArgumentsFromMemory(
+		host,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return
+	}
+
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+
+	deleteContract(
+		host,
+		calledSCAddress,
+		data,
+		gasLimit,
+	)
+}
+
+func deleteContract(
+	host vmhost.VMHost,
+	dest []byte,
+	data [][]byte,
+	gasLimit int64,
+) {
+	runtime := host.Runtime()
+	metering := host.Metering()
+	gasSchedule := metering.GasSchedule()
+	minAsyncCallCost := math.AddUint64(
+		math.MulUint64(2, gasSchedule.BaseOpsAPICost.AsyncCallStep),
+		gasSchedule.BaseOpsAPICost.AsyncCallbackGasLock)
+	if gasLimit < 0 || uint64(gasLimit) < minAsyncCallCost {
+		runtime.SetRuntimeBreakpointValue(vmhost.BreakpointOutOfGas)
+		return
+	}
+
+	callData := makeCrossShardCallFromInput(vmhost.DeleteFunctionName, data)
+
+	async := host.Async()
+	err := async.RegisterLegacyAsyncCall(
+		dest,
+		[]byte(callData),
+		big.NewInt(0).Bytes(),
+	)
+	logEEI.Trace("deleteContract", "error", err)
+
+	if errors.Is(err, vmhost.ErrNotEnoughGas) {
+		runtime.SetRuntimeBreakpointValue(vmhost.BreakpointOutOfGas)
+		return
+	}
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+}
+
+// AsyncCall VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) AsyncCall(
+	destOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+	length executor.MemLength) {
+
+	host := context.GetVMHost()
+	runtime := host.Runtime()
+	async := host.Async()
+	metering := host.Metering()
+	metering.StartGasTracing(asyncCallName)
+
+	gasSchedule := metering.GasSchedule()
+	gasToUse := gasSchedule.BaseOpsAPICost.AsyncCallStep
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return
+	}
+
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	value, err := context.MemLoad(valueOffset, vmhost.BalanceLen)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	gasToUse = math.MulUint64(gasSchedule.BaseOperationCost.DataCopyPerByte, uint64(length))
+	err = metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return
+	}
+
+	data, err := context.MemLoad(dataOffset, length)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	err = async.RegisterLegacyAsyncCall(calledSCAddress, data, value)
+	if errors.Is(err, vmhost.ErrNotEnoughGas) {
+		runtime.SetRuntimeBreakpointValue(vmhost.BreakpointOutOfGas)
+		return
+	}
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+}
+
+// GetArgumentLength VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetArgumentLength(id int32) int32 {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetArgument
+	err := metering.UseGasBoundedAndAddTracedGas(getArgumentLengthName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	args := runtime.Arguments()
+	if id < 0 || int32(len(args)) <= id {
+		context.FailExecution(vmhost.ErrInvalidArgument)
+		return -1
+	}
+
+	return int32(len(args[id]))
+}
+
+// GetArgument VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetArgument(id int32, argOffset executor.MemPtr) int32 {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetArgument
+	err := metering.UseGasBoundedAndAddTracedGas(getArgumentName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	args := runtime.Arguments()
+	if id < 0 || int32(len(args)) <= id {
+		context.FailExecution(vmhost.ErrInvalidArgument)
+		return -1
+	}
+
+	err = context.MemStoreWithCopyGas(argOffset, args[id])
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(args[id]))
+}
+
+// GetFunction VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetFunction(functionOffset executor.MemPtr) int32 {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetFunction
+	err := metering.UseGasBoundedAndAddTracedGas(getFunctionName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	function := runtime.FunctionName()
+	err = context.MemStoreWithCopyGas(functionOffset, []byte(function))
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(function))
+}
+
+// GetNumArguments VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetNumArguments() int32 {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetNumArguments
+	err := metering.UseGasBoundedAndAddTracedGas(getNumArgumentsName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	args := runtime.Arguments()
+	return int32(len(args))
+}
+
+// StorageStore VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) StorageStore(
+	keyOffset executor.MemPtr,
+	keyLength executor.MemLength,
+	dataOffset executor.MemPtr,
+	dataLength executor.MemLength) int32 {
+
+	host := context.GetVMHost()
+	return context.StorageStoreWithHost(
+		host,
+		keyOffset,
+		keyLength,
+		dataOffset,
+		dataLength,
+	)
+}
+
+// StorageStoreWithHost - storageStore with host instead of pointer context
+func (context *VMHooksImpl) StorageStoreWithHost(
+	host vmhost.VMHost,
+	keyOffset executor.MemPtr,
+	keyLength executor.MemLength,
+	dataOffset executor.MemPtr,
+	dataLength executor.MemLength) int32 {
+
+	key, err := context.MemLoad(keyOffset, keyLength)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	data, err := context.MemLoad(dataOffset, dataLength)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	return StorageStoreWithTypedArgs(host, key, data)
+}
+
+// StorageStoreWithTypedArgs - storageStore with args already read from memory
+func StorageStoreWithTypedArgs(host vmhost.VMHost, key []byte, data []byte) int32 {
+	storage := host.Storage()
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.StorageStore
+	err := metering.UseGasBoundedAndAddTracedGas(storageStoreName, gasToUse)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	storageStatus, err := storage.SetStorage(key, data)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	return int32(storageStatus)
+}
+
+// StorageLoadLength VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) StorageLoadLength(keyOffset executor.MemPtr, keyLength executor.MemLength) int32 {
+	storage := context.GetStorageContext()
+	metering := context.GetMeteringContext()
+
+	key, err := context.MemLoad(keyOffset, keyLength)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	var data []byte
+	var trieDepth uint32
+	var usedCache bool
+	if context.GetRuntimeContext().FixRawHooksCopyGasLimits() {
+		data, trieDepth, usedCache, err = storage.GetStorage(key)
+	} else {
+		data, trieDepth, usedCache, err = storage.GetStorageUnmetered(key)
+	}
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	err = storage.UseGasForStorageLoad(
+		storageLoadLengthName,
+		int64(trieDepth),
+		metering.GasSchedule().BaseOpsAPICost.StorageLoad,
+		usedCache)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(data))
+}
+
+// StorageLoadFromAddress VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) StorageLoadFromAddress(
+	addressOffset executor.MemPtr,
+	keyOffset executor.MemPtr,
+	keyLength executor.MemLength,
+	dataOffset executor.MemPtr) int32 {
+
+	host := context.GetVMHost()
+	return context.StorageLoadFromAddressWithHost(
+		host,
+		addressOffset,
+		keyOffset,
+		keyLength,
+		dataOffset,
+	)
+}
+
+// StorageLoadFromAddressWithHost - storageLoadFromAddress with host instead of pointer context
+func (context *VMHooksImpl) StorageLoadFromAddressWithHost(
+	host vmhost.VMHost,
+	addressOffset executor.MemPtr,
+	keyOffset executor.MemPtr,
+	keyLength executor.MemLength,
+	dataOffset executor.MemPtr) int32 {
+
+	key, err := context.MemLoad(keyOffset, keyLength)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	address, err := context.MemLoadAddress(addressOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	data, err := StorageLoadFromAddressWithTypedArgs(host, address, key)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	err = context.MemStoreWithCopyGas(dataOffset, data)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	return int32(len(data))
+}
+
+// StorageLoadFromAddressWithTypedArgs - storageLoadFromAddress with args already read from memory
+func StorageLoadFromAddressWithTypedArgs(host vmhost.VMHost, address []byte, key []byte) ([]byte, error) {
+	storage := host.Storage()
+	metering := host.Metering()
+	data, trieDepth, usedCache, err := storage.GetStorageFromAddress(address, key)
+	if err != nil {
+		return nil, err
+	}
+	err = storage.UseGasForStorageLoad(
+		storageLoadFromAddressName,
+		int64(trieDepth),
+		metering.GasSchedule().BaseOpsAPICost.StorageLoad,
+		usedCache)
+	if err != nil {
+		return nil, err
+	}
+
+	return data, nil
+}
+
+// StorageLoad VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) StorageLoad(keyOffset executor.MemPtr, keyLength executor.MemLength, dataOffset executor.MemPtr) int32 {
+	host := context.GetVMHost()
+	return context.StorageLoadWithHost(
+		host,
+		keyOffset,
+		keyLength,
+		dataOffset,
+	)
+}
+
+// StorageLoadWithHost - storageLoad with host instead of pointer context
+func (context *VMHooksImpl) StorageLoadWithHost(host vmhost.VMHost, keyOffset executor.MemPtr, keyLength executor.MemLength, dataOffset executor.MemPtr) int32 {
+
+	key, err := context.MemLoad(keyOffset, keyLength)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	data, err := StorageLoadWithWithTypedArgs(host, key)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	err = context.MemStoreWithCopyGas(dataOffset, data)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	return int32(len(data))
+}
+
+// StorageLoadWithWithTypedArgs - storageLoad with args already read from memory
+func StorageLoadWithWithTypedArgs(host vmhost.VMHost, key []byte) ([]byte, error) {
+	storage := host.Storage()
+	metering := host.Metering()
+	data, trieDepth, usedCache, err := storage.GetStorage(key)
+	if err != nil {
+		return nil, err
+	}
+
+	err = storage.UseGasForStorageLoad(
+		storageLoadName,
+		int64(trieDepth),
+		metering.GasSchedule().BaseOpsAPICost.StorageLoad,
+		usedCache)
+	if err != nil {
+		return nil, err
+	}
+
+	return data, nil
+}
+
+// SetStorageLock VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) SetStorageLock(keyOffset executor.MemPtr, keyLength executor.MemLength, lockTimestamp int64) int32 {
+	host := context.GetVMHost()
+	return context.SetStorageLockWithHost(
+		host,
+		keyOffset,
+		keyLength,
+		lockTimestamp,
+	)
+}
+
+// SetStorageLockWithHost - setStorageLock with host instead of pointer context
+func (context *VMHooksImpl) SetStorageLockWithHost(host vmhost.VMHost, keyOffset executor.MemPtr, keyLength executor.MemLength, lockTimestamp int64) int32 {
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.Int64StorageStore
+	err := metering.UseGasBoundedAndAddTracedGas(setStorageLockName, gasToUse)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	key, err := context.MemLoad(keyOffset, keyLength)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	return SetStorageLockWithTypedArgs(host, key, lockTimestamp)
+}
+
+// SetStorageLockWithTypedArgs - setStorageLock with args already read from memory
+func SetStorageLockWithTypedArgs(host vmhost.VMHost, key []byte, lockTimestamp int64) int32 {
+	storage := host.Storage()
+	timeLockKeyPrefix := string(storage.GetVmProtectedPrefix(vmhost.TimeLockKeyPrefix))
+	timeLockKey := vmhost.CustomStorageKey(timeLockKeyPrefix, key)
+	bigTimestamp := big.NewInt(0).SetInt64(lockTimestamp)
+	storageStatus, err := storage.SetProtectedStorage(timeLockKey, bigTimestamp.Bytes())
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+	return int32(storageStatus)
+}
+
+// GetStorageLock VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetStorageLock(keyOffset executor.MemPtr, keyLength executor.MemLength) int64 {
+	metering := context.GetMeteringContext()
+	storage := context.GetStorageContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.StorageLoad
+	err := metering.UseGasBoundedAndAddTracedGas(getStorageLockName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	key, err := context.MemLoad(keyOffset, keyLength)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	timeLockKeyPrefix := string(storage.GetVmProtectedPrefix(vmhost.TimeLockKeyPrefix))
+	timeLockKey := vmhost.CustomStorageKey(timeLockKeyPrefix, key)
+
+	data, trieDepth, usedCache, err := storage.GetStorage(timeLockKey)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	err = storage.UseGasForStorageLoad(
+		getStorageLockName,
+		int64(trieDepth),
+		metering.GasSchedule().BaseOpsAPICost.StorageLoad,
+		usedCache)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	timeLock := big.NewInt(0).SetBytes(data).Int64()
+
+	// TODO if timelock <= currentTimeStamp { fail somehow }
+
+	return timeLock
+}
+
+// IsStorageLocked VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) IsStorageLocked(keyOffset executor.MemPtr, keyLength executor.MemLength) int32 {
+	timeLock := context.GetStorageLock(keyOffset, keyLength)
+	if timeLock < 0 {
+		return -1
+	}
+
+	currentTimestamp := context.GetBlockTimestamp()
+	if timeLock <= currentTimestamp {
+		return 0
+	}
+
+	return 1
+}
+
+// ClearStorageLock VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) ClearStorageLock(keyOffset executor.MemPtr, keyLength executor.MemLength) int32 {
+	return context.SetStorageLock(keyOffset, keyLength, 0)
+}
+
+// GetCaller VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetCaller(resultOffset executor.MemPtr) {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCaller
+	err := metering.UseGasBoundedAndAddTracedGas(getCallerName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	caller := runtime.GetVMInput().CallerAddr
+
+	err = context.MemStore(resultOffset, caller)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+}
+
+// CheckNoPayment VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) CheckNoPayment() {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCallValue
+	err := metering.UseGasBoundedAndAddTracedGas(checkNoPaymentName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	vmInput := runtime.GetVMInput()
+	if vmInput.CallValue.Sign() > 0 {
+		context.FailExecution(vmhost.ErrNonPayableFunctionRewa)
+		return
+	}
+	if len(vmInput.DCDTTransfers) > 0 {
+		context.FailExecution(vmhost.ErrNonPayableFunctionDcdt)
+		return
+	}
+}
+
+// GetCallValue VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetCallValue(resultOffset executor.MemPtr) int32 {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCallValue
+	err := metering.UseGasBoundedAndAddTracedGas(callValueName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	value := runtime.GetVMInput().CallValue.Bytes()
+	value = vmhost.PadBytesLeft(value, vmhost.BalanceLen)
+
+	err = context.MemStore(resultOffset, value)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(value))
+}
+
+// GetDCDTValue VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTValue(resultOffset executor.MemPtr) int32 {
+	isFail := failIfMoreThanOneDCDTTransfer(context)
+	if isFail {
+		return -1
+	}
+	return context.GetDCDTValueByIndex(resultOffset, 0)
+}
+
+// GetDCDTValueByIndex VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTValueByIndex(resultOffset executor.MemPtr, index int32) int32 {
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCallValue
+	err := metering.UseGasBoundedAndAddTracedGas(getDCDTValueByIndexName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	var value []byte
+
+	dcdtTransfer := getDCDTTransferFromInputFailIfWrongIndex(context.GetVMHost(), index)
+	if dcdtTransfer != nil && dcdtTransfer.DCDTValue.Cmp(vmhost.Zero) > 0 {
+		value = dcdtTransfer.DCDTValue.Bytes()
+		value = vmhost.PadBytesLeft(value, vmhost.BalanceLen)
+	}
+
+	err = context.MemStore(resultOffset, value)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(value))
+}
+
+// GetDCDTTokenName VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTTokenName(resultOffset executor.MemPtr) int32 {
+	isFail := failIfMoreThanOneDCDTTransfer(context)
+	if isFail {
+		return -1
+	}
+	return context.GetDCDTTokenNameByIndex(resultOffset, 0)
+}
+
+// GetDCDTTokenNameByIndex VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTTokenNameByIndex(resultOffset executor.MemPtr, index int32) int32 {
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCallValue
+	err := metering.UseGasBoundedAndAddTracedGas(getDCDTTokenNameByIndexName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	dcdtTransfer := getDCDTTransferFromInputFailIfWrongIndex(context.GetVMHost(), index)
+	var tokenName []byte
+	if dcdtTransfer != nil {
+		tokenName = dcdtTransfer.DCDTTokenName
+	}
+
+	err = context.MemStore(resultOffset, tokenName)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(tokenName))
+}
+
+// GetDCDTTokenNonce VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTTokenNonce() int64 {
+	isFail := failIfMoreThanOneDCDTTransfer(context)
+	if isFail {
+		return -1
+	}
+	return context.GetDCDTTokenNonceByIndex(0)
+}
+
+// GetDCDTTokenNonceByIndex VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTTokenNonceByIndex(index int32) int64 {
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCallValue
+	err := metering.UseGasBoundedAndAddTracedGas(getDCDTTokenNonceByIndexName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	dcdtTransfer := getDCDTTransferFromInputFailIfWrongIndex(context.GetVMHost(), index)
+	nonce := uint64(0)
+	if dcdtTransfer != nil {
+		nonce = dcdtTransfer.DCDTTokenNonce
+	}
+	return int64(nonce)
+}
+
+// GetCurrentDCDTNFTNonce VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetCurrentDCDTNFTNonce(
+	addressOffset executor.MemPtr,
+	tokenIDOffset executor.MemPtr,
+	tokenIDLen executor.MemLength) int64 {
+
+	metering := context.GetMeteringContext()
+	storage := context.GetStorageContext()
+
+	destination, err := context.MemLoadAddress(addressOffset)
+	if err != nil {
+		context.FailExecution(err)
+		return 0
+	}
+
+	tokenID, err := context.MemLoad(tokenIDOffset, tokenIDLen)
+	if err != nil {
+		context.FailExecution(err)
+		return 0
+	}
+
+	key := []byte(core.ProtectedKeyPrefix + core.DCDTNFTLatestNonceIdentifier + string(tokenID))
+	data, trieDepth, _, err := storage.GetStorageFromAddress(destination, key)
+	if err != nil {
+		context.FailExecution(err)
+		return 0
+	}
+
+	err = storage.UseGasForStorageLoad(
+		getCurrentDCDTNFTNonceName,
+		int64(trieDepth),
+		metering.GasSchedule().BaseOpsAPICost.StorageLoad,
+		false)
+	if err != nil {
+		context.FailExecution(err)
+		return 0
+	}
+
+	nonce := big.NewInt(0).SetBytes(data).Uint64()
+	return int64(nonce)
+}
+
+// GetDCDTTokenType VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTTokenType() int32 {
+	isFail := failIfMoreThanOneDCDTTransfer(context)
+	if isFail {
+		return -1
+	}
+	return context.GetDCDTTokenTypeByIndex(0)
+}
+
+// GetDCDTTokenTypeByIndex VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetDCDTTokenTypeByIndex(index int32) int32 {
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCallValue
+	err := metering.UseGasBoundedAndAddTracedGas(getDCDTTokenTypeByIndexName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	dcdtTransfer := getDCDTTransferFromInputFailIfWrongIndex(context.GetVMHost(), index)
+	if dcdtTransfer != nil {
+		return int32(dcdtTransfer.DCDTTokenType)
+	}
+	return 0
+}
+
+// GetNumDCDTTransfers VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetNumDCDTTransfers() int32 {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCallValue
+	err := metering.UseGasBoundedAndAddTracedGas(getNumDCDTTransfersName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(runtime.GetVMInput().DCDTTransfers))
+}
+
+// GetCallValueTokenName VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetCallValueTokenName(callValueOffset executor.MemPtr, tokenNameOffset executor.MemPtr) int32 {
+	isFail := failIfMoreThanOneDCDTTransfer(context)
+	if isFail {
+		return -1
+	}
+	return context.GetCallValueTokenNameByIndex(callValueOffset, tokenNameOffset, 0)
+}
+
+// GetCallValueTokenNameByIndex VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetCallValueTokenNameByIndex(
+	callValueOffset executor.MemPtr,
+	tokenNameOffset executor.MemPtr,
+	index int32) int32 {
+
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCallValue
+	err := metering.UseGasBoundedAndAddTracedGas(getCallValueTokenNameByIndexName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	callValue := runtime.GetVMInput().CallValue.Bytes()
+	tokenName := make([]byte, 0)
+	dcdtTransfer := getDCDTTransferFromInputFailIfWrongIndex(context.GetVMHost(), index)
+
+	if dcdtTransfer != nil {
+		tokenName = make([]byte, len(dcdtTransfer.DCDTTokenName))
+		copy(tokenName, dcdtTransfer.DCDTTokenName)
+		callValue = dcdtTransfer.DCDTValue.Bytes()
+	}
+	callValue = vmhost.PadBytesLeft(callValue, vmhost.BalanceLen)
+
+	err = context.MemStore(tokenNameOffset, tokenName)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	err = context.MemStore(callValueOffset, callValue)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int32(len(tokenName))
+}
+
+// IsReservedFunctionName VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) IsReservedFunctionName(nameHandle int32) int32 {
+	host := context.host
+	managedTypes := context.GetManagedTypesContext()
+	runtime := host.Runtime()
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.IsReservedFunctionName
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	name, err := managedTypes.GetBytes(nameHandle)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	err = chargeGasForExtraLengthUnderFlag(len(name), host)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	if runtime.IsReservedFunctionName(string(name)) {
+		return 1
+	}
+
+	return 0
+}
+
+const (
+	minTopicGasBytes     = uint64(4)
+	logLowCostBytesLimit = uint64(256)
+)
+
+func progressiveLogBaseGas(metering vmhost.MeteringContext, numExistingLogs int) uint64 {
+	multiplier := uint64(1)
+	if numExistingLogs > 0 {
+		multiplier = math.AddUint64(uint64(numExistingLogs), 1)
+	}
+	return math.MulUint64(metering.GasSchedule().BaseOpsAPICost.Log, multiplier)
+}
+
+func computeLogGas(
+	metering vmhost.MeteringContext,
+	numExistingLogs int,
+	topics [][]byte,
+	dataLen uint64,
+) uint64 {
+	baseGas := progressiveLogBaseGas(metering, numExistingLogs)
+
+	totalBytes := dataLen
+	for _, topic := range topics {
+		topicLen := max(uint64(len(topic)), minTopicGasBytes)
+		totalBytes = math.AddUint64(totalBytes, topicLen)
+	}
+
+	baseOpCost := metering.GasSchedule().BaseOperationCost
+	if totalBytes <= logLowCostBytesLimit {
+		return math.AddUint64(baseGas, math.MulUint64(baseOpCost.DataCopyPerByte, totalBytes))
+	}
+
+	lowCostGas := math.MulUint64(baseOpCost.DataCopyPerByte, logLowCostBytesLimit)
+	persistGas := math.MulUint64(baseOpCost.PersistPerByte, totalBytes-logLowCostBytesLimit)
+	return math.AddUint64(baseGas, math.AddUint64(lowCostGas, persistGas))
+}
+
+// WriteLog VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) WriteLog(
+	dataPointer executor.MemPtr,
+	dataLength executor.MemLength,
+	topicPtr executor.MemPtr,
+	numTopics int32) {
+
+	// note: deprecated
+	runtime := context.GetRuntimeContext()
+	output := context.GetOutputContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.Log
+	if runtime.FixRawHooksCopyGasLimits() {
+		gasToUse = progressiveLogBaseGas(metering, output.NumLogs())
+	}
+	fullDataForGas := math.MulUint64(uint64(numTopics), vmhost.HashLen)
+	fullDataForGas = math.AddUint64(fullDataForGas, uint64(dataLength))
+	gas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, fullDataForGas)
+	gasToUse = math.AddUint64(gasToUse, gas)
+
+	if numTopics < 0 || dataLength < 0 {
+		err := vmhost.ErrNegativeLength
+		context.FailExecution(err)
+		return
+	}
+
+	err := metering.UseGasBoundedAndAddTracedGas(writeLogName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	log, err := context.MemLoad(dataPointer, dataLength)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	topics := make([][]byte, numTopics)
+	for i := int32(0); i < numTopics; i++ {
+		topics[i], err = context.MemLoad(topicPtr.Offset(i*vmhost.HashLen), vmhost.HashLen)
+		if err != nil {
+			context.FailExecution(err)
+			return
+		}
+	}
+
+	output.WriteLog(runtime.GetContextAddress(), topics, [][]byte{log})
+}
+
+// WriteEventLog VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) WriteEventLog(
+	numTopics int32,
+	topicLengthsOffset executor.MemPtr,
+	topicOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+	dataLength executor.MemLength,
+) {
+
+	host := context.GetVMHost()
+	runtime := context.GetRuntimeContext()
+	output := context.GetOutputContext()
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(writeEventLogName)
+
+	topics, _, err := context.getArgumentsFromMemory(
+		host,
+		numTopics,
+		topicLengthsOffset,
+		topicOffset,
+	)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	var gasToUse uint64
+	if runtime.FixRawHooksCopyGasLimits() {
+		if dataLength < 0 {
+			context.FailExecution(vmhost.ErrNegativeLength)
+			return
+		}
+		gasToUse = computeLogGas(metering, output.NumLogs(), topics, uint64(dataLength))
+	} else {
+		gasToUse = metering.GasSchedule().BaseOpsAPICost.Log
+		gasForData := math.MulUint64(
+			metering.GasSchedule().BaseOperationCost.DataCopyPerByte,
+			uint64(dataLength))
+		gasToUse = math.AddUint64(gasToUse, gasForData)
+	}
+	err = metering.UseGasBounded(gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	data, err := context.MemLoad(dataOffset, dataLength)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	output.WriteLog(runtime.GetContextAddress(), topics, [][]byte{data})
+}
+
+// GetBlockTimestamp VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetBlockTimestamp() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockTimeStamp
+	err := metering.UseGasBoundedAndAddTracedGas(getBlockTimestampName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.CurrentTimeStamp())
+}
+
+// GetBlockTimestampMs VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetBlockTimestampMs() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockTimeStamp
+	err := metering.UseGasBoundedAndAddTracedGas(getBlockTimestampMsName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.CurrentTimeStampMs())
+}
+
+// GetBlockNonce VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetBlockNonce() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockNonce
+	err := metering.UseGasBoundedAndAddTracedGas(getBlockNonceName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.CurrentNonce())
+}
+
+// GetBlockRound VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetBlockRound() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockRound
+	err := metering.UseGasBoundedAndAddTracedGas(getBlockRoundName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.CurrentRound())
+}
+
+// GetBlockEpoch VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetBlockEpoch() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockEpoch
+	err := metering.UseGasBoundedAndAddTracedGas(getBlockEpochName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.CurrentEpoch())
+}
+
+// GetBlockRandomSeed VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetBlockRandomSeed(pointer executor.MemPtr) {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockRandomSeed
+	err := metering.UseGasBoundedAndAddTracedGas(getBlockRandomSeedName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	randomSeed := blockchain.CurrentRandomSeed()
+	err = context.MemStore(pointer, randomSeed)
+	if err != nil {
+		context.FailExecution(err)
+	}
+}
+
+// GetStateRootHash VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetStateRootHash(pointer executor.MemPtr) {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetStateRootHash
+	err := metering.UseGasBoundedAndAddTracedGas(getStateRootHashName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	stateRootHash := blockchain.GetStateRootHash()
+	err = context.MemStore(pointer, stateRootHash)
+	if err != nil {
+		context.FailExecution(err)
+	}
+}
+
+// GetPrevBlockTimestamp VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetPrevBlockTimestamp() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockTimeStamp
+	err := metering.UseGasBoundedAndAddTracedGas(getPrevBlockTimestampName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.LastTimeStamp())
+}
+
+// GetPrevBlockTimestampMs VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetPrevBlockTimestampMs() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockTimeStamp
+	err := metering.UseGasBoundedAndAddTracedGas(getPrevBlockTimestampMsName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.LastTimeStampMs())
+}
+
+// GetPrevBlockNonce VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetPrevBlockNonce() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockNonce
+	err := metering.UseGasBoundedAndAddTracedGas(getPrevBlockNonceName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.LastNonce())
+}
+
+// GetPrevBlockRound VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetPrevBlockRound() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockRound
+	err := metering.UseGasBoundedAndAddTracedGas(getPrevBlockRoundName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.LastRound())
+}
+
+// GetPrevBlockEpoch VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetPrevBlockEpoch() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockEpoch
+	err := metering.UseGasBoundedAndAddTracedGas(getPrevBlockEpochName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.LastEpoch())
+}
+
+// GetPrevBlockRandomSeed VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetPrevBlockRandomSeed(pointer executor.MemPtr) {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetBlockRandomSeed
+	err := metering.UseGasBoundedAndAddTracedGas(getPrevBlockRandomSeedName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	randomSeed := blockchain.LastRandomSeed()
+	err = context.MemStore(pointer, randomSeed)
+	if err != nil {
+		context.FailExecution(err)
+	}
+}
+
+// GetBlockRoundTimeMs VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetBlockRoundTimeMs() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetRoundTime
+	err := metering.UseGasBoundedAndAddTracedGas(getBlockRoundTimeMsName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.RoundTime())
+}
+
+// EpochStartBlockTimestampMs VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) EpochStartBlockTimestampMs() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.EpochStartBlockTimeStamp
+	err := metering.UseGasBoundedAndAddTracedGas(epochStartBlockTimestampMsName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.EpochStartBlockTimeStampMs())
+}
+
+// EpochStartBlockNonce VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) EpochStartBlockNonce() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.EpochStartBlockNonce
+	err := metering.UseGasBoundedAndAddTracedGas(epochStartBlockNonceName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.EpochStartBlockNonce())
+}
+
+// EpochStartBlockRound VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) EpochStartBlockRound() int64 {
+	blockchain := context.GetBlockchainContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.EpochStartBlockRound
+
+	err := metering.UseGasBoundedAndAddTracedGas(epochStartBlockRoundName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	return int64(blockchain.EpochStartBlockRound())
+}
+
+// Finish VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) Finish(pointer executor.MemPtr, length executor.MemLength) {
+	output := context.GetOutputContext()
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(returnDataName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.Finish
+	effectiveLength := uint64(length)
+	if context.GetRuntimeContext().FixRawHooksCopyGasLimits() && effectiveLength == 0 {
+		effectiveLength = 1
+	}
+	gas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, effectiveLength)
+	gasToUse = math.AddUint64(gasToUse, gas)
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	data, err := context.MemLoad(pointer, length)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	output.Finish(data)
+}
+
+// ExecuteOnSameContext VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) ExecuteOnSameContext(
+	gasLimit int64,
+	addressOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	host := context.GetVMHost()
+	metering := host.Metering()
+	metering.StartGasTracing(executeOnSameContextName)
+
+	return context.ExecuteOnSameContextWithHost(
+		host,
+		gasLimit,
+		addressOffset,
+		valueOffset,
+		functionOffset,
+		functionLength,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+}
+
+// ExecuteOnSameContextWithHost - executeOnSameContext with host instead of pointer context
+func (context *VMHooksImpl) ExecuteOnSameContextWithHost(
+	host vmhost.VMHost,
+	gasLimit int64,
+	addressOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+
+	callArgs, err := context.extractIndirectContractCallArgumentsWithValue(
+		host, addressOffset, valueOffset, functionOffset, functionLength, numArguments, argumentsLengthOffset, dataOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	return ExecuteOnSameContextWithTypedArgs(
+		host,
+		gasLimit,
+		callArgs.value,
+		callArgs.function,
+		callArgs.dest,
+		callArgs.args,
+	)
+}
+
+// ExecuteOnSameContextWithTypedArgs - executeOnSameContext with args already read from memory
+func ExecuteOnSameContextWithTypedArgs(
+	host vmhost.VMHost,
+	gasLimit int64,
+	value *big.Int,
+	function []byte,
+	dest []byte,
+	args [][]byte,
+) int32 {
+	runtime := host.Runtime()
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.ExecuteOnSameContext
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return -1
+	}
+
+	sender := runtime.GetContextAddress()
+
+	contractCallInput, err := prepareIndirectContractCallInput(
+		host,
+		sender,
+		value,
+		gasLimit,
+		dest,
+		function,
+		args,
+		gasToUse,
+		true,
+	)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	if host.IsBuiltinFunctionName(contractCallInput.Function) {
+		FailExecution(host, vmhost.ErrInvalidBuiltInFunctionCall)
+		return 1
+	}
+
+	err = host.ExecuteOnSameContext(contractCallInput)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	return 0
+}
+
+// ExecuteOnDestContext VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) ExecuteOnDestContext(
+	gasLimit int64,
+	addressOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	host := context.GetVMHost()
+	metering := host.Metering()
+	metering.StartGasTracing(executeOnDestContextName)
+
+	return context.ExecuteOnDestContextWithHost(
+		host,
+		gasLimit,
+		addressOffset,
+		valueOffset,
+		functionOffset,
+		functionLength,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+}
+
+// ExecuteOnDestContextWithHost - executeOnDestContext with host instead of pointer context
+func (context *VMHooksImpl) ExecuteOnDestContextWithHost(
+	host vmhost.VMHost,
+	gasLimit int64,
+	addressOffset executor.MemPtr,
+	valueOffset executor.MemPtr,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+
+	callArgs, err := context.extractIndirectContractCallArgumentsWithValue(
+		host, addressOffset, valueOffset, functionOffset, functionLength, numArguments, argumentsLengthOffset, dataOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	return ExecuteOnDestContextWithTypedArgs(
+		host,
+		gasLimit,
+		callArgs.value,
+		callArgs.function,
+		callArgs.dest,
+		callArgs.args,
+		true,
+	)
+}
+
+// ExecuteOnDestContextWithTypedArgs - executeOnDestContext with args already read from memory
+func ExecuteOnDestContextWithTypedArgs(
+	host vmhost.VMHost,
+	gasLimit int64,
+	value *big.Int,
+	function []byte,
+	dest []byte,
+	args [][]byte,
+	failExecution bool,
+) int32 {
+	runtime := host.Runtime()
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.ExecuteOnDestContext
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return -1
+	}
+
+	sender := runtime.GetContextAddress()
+
+	contractCallInput, err := prepareIndirectContractCallInput(
+		host,
+		sender,
+		value,
+		gasLimit,
+		dest,
+		function,
+		args,
+		gasToUse,
+		true,
+	)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	vmOutput, err := executeOnDestContextFromAPI(host, contractCallInput)
+	if err != nil {
+		if vmOutput == nil || failExecution {
+			FailExecution(host, err)
+		}
+
+		return 1
+	}
+
+	host.CompleteLogEntriesWithCallType(vmOutput, vmhost.ExecuteOnDestContextString)
+
+	return 0
+}
+
+// ExecuteReadOnly VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) ExecuteReadOnly(
+	gasLimit int64,
+	addressOffset executor.MemPtr,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	host := context.GetVMHost()
+	metering := host.Metering()
+	metering.StartGasTracing(executeReadOnlyName)
+
+	return context.ExecuteReadOnlyWithHost(
+		host,
+		gasLimit,
+		addressOffset,
+		functionOffset,
+		functionLength,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+}
+
+// ExecuteReadOnlyWithHost - executeReadOnly with host instead of pointer context
+func (context *VMHooksImpl) ExecuteReadOnlyWithHost(
+	host vmhost.VMHost,
+	gasLimit int64,
+	addressOffset executor.MemPtr,
+	functionOffset executor.MemPtr,
+	functionLength executor.MemLength,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+
+	callArgs, err := context.extractIndirectContractCallArgumentsWithoutValue(
+		host, addressOffset, functionOffset, functionLength, numArguments, argumentsLengthOffset, dataOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	return ExecuteReadOnlyWithTypedArguments(
+		host,
+		gasLimit,
+		callArgs.function,
+		callArgs.dest,
+		callArgs.args,
+	)
+}
+
+// ExecuteReadOnlyWithTypedArguments - executeReadOnly with args already read from memory
+func ExecuteReadOnlyWithTypedArguments(
+	host vmhost.VMHost,
+	gasLimit int64,
+	function []byte,
+	dest []byte,
+	args [][]byte,
+) int32 {
+	runtime := host.Runtime()
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.ExecuteReadOnly
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	sender := runtime.GetContextAddress()
+
+	contractCallInput, err := prepareIndirectContractCallInput(
+		host,
+		sender,
+		big.NewInt(0),
+		gasLimit,
+		dest,
+		function,
+		args,
+		gasToUse,
+		true,
+	)
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	if host.IsBuiltinFunctionName(contractCallInput.Function) {
+		FailExecution(host, vmhost.ErrInvalidBuiltInFunctionCall)
+		return 1
+	}
+
+	wasReadOnly := runtime.ReadOnly()
+	runtime.SetReadOnly(true)
+	_, err = executeOnDestContextFromAPI(host, contractCallInput)
+	runtime.SetReadOnly(wasReadOnly)
+
+	if err != nil {
+		FailExecution(host, err)
+		return -1
+	}
+
+	return 0
+}
+
+// CreateContract VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) CreateContract(
+	gasLimit int64,
+	valueOffset executor.MemPtr,
+	codeOffset executor.MemPtr,
+	codeMetadataOffset executor.MemPtr,
+	length executor.MemLength,
+	resultOffset executor.MemPtr,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	host := context.GetVMHost()
+	return context.createContractWithHost(
+		host,
+		gasLimit,
+		valueOffset,
+		codeOffset,
+		codeMetadataOffset,
+		length,
+		resultOffset,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+}
+
+func (context *VMHooksImpl) createContractWithHost(
+	host vmhost.VMHost,
+	gasLimit int64,
+	valueOffset executor.MemPtr,
+	codeOffset executor.MemPtr,
+	codeMetadataOffset executor.MemPtr,
+	length executor.MemLength,
+	resultOffset executor.MemPtr,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	runtime := host.Runtime()
+
+	metering := host.Metering()
+	metering.StartGasTracing(createContractName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.CreateContract
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return -1
+	}
+
+	sender := runtime.GetContextAddress()
+	value, err := context.MemLoad(valueOffset, vmhost.BalanceLen)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	code, err := context.MemLoad(codeOffset, length)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	codeMetadata, err := context.MemLoad(codeMetadataOffset, vmhost.CodeMetadataLen)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	data, _, err := context.getArgumentsFromMemory(
+		host,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	valueAsInt := big.NewInt(0).SetBytes(value)
+	newAddress, err := createContract(sender, data, valueAsInt, gasLimit, code, codeMetadata, host, CreateContract)
+
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	err = context.MemStore(resultOffset, newAddress)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	return 0
+}
+
+// DeployFromSourceContract VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) DeployFromSourceContract(
+	gasLimit int64,
+	valueOffset executor.MemPtr,
+	sourceContractAddressOffset executor.MemPtr,
+	codeMetadataOffset executor.MemPtr,
+	resultAddressOffset executor.MemPtr,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) int32 {
+	host := context.GetVMHost()
+	runtime := host.Runtime()
+	metering := host.Metering()
+	metering.StartGasTracing(deployFromSourceContractName)
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.CreateContract
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+		FailExecution(host, err)
+		return 1
+	}
+
+	value, err := context.MemLoad(valueOffset, vmhost.BalanceLen)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	sourceContractAddress, err := context.MemLoadAddress(sourceContractAddressOffset)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	codeMetadata, err := context.MemLoad(codeMetadataOffset, vmhost.CodeMetadataLen)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	data, _, err := context.getArgumentsFromMemory(
+		host,
+		numArguments,
+		argumentsLengthOffset,
+		dataOffset,
+	)
+	if err != nil {
+		FailExecution(host, err)
+		return 1
+	}
+
+	newAddress, err := DeployFromSourceContractWithTypedArgs(
+		host,
+		sourceContractAddress,
+		codeMetadata,
+		big.NewInt(0).SetBytes(value),
+		data,
+		gasLimit,
+	)
+
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	err = context.MemStore(resultAddressOffset, newAddress)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
+	return 0
+}
+
+// DeployFromSourceContractWithTypedArgs - deployFromSourceContract with args already read from memory
+func DeployFromSourceContractWithTypedArgs(
+	host vmhost.VMHost,
+	sourceContractAddress []byte,
+	codeMetadata []byte,
+	value *big.Int,
+	data [][]byte,
+	gasLimit int64,
+) ([]byte, error) {
+	runtime := host.Runtime()
+	sender := runtime.GetContextAddress()
+
+	blockchain := host.Blockchain()
+	code, err := blockchain.GetCode(sourceContractAddress)
+	if err != nil {
+		FailExecution(host, err)
+		return nil, err
+	}
+
+	return createContract(sender, data, value, gasLimit, code, codeMetadata, host, DeployContract)
+}
+
+func createContract(
+	sender []byte,
+	data [][]byte,
+	value *big.Int,
+	gasLimit int64,
+	code []byte,
+	codeMetadata []byte,
+	host vmhost.VMHost,
+	createContractCallType CreateContractCallType,
+) ([]byte, error) {
+	originalCaller := host.Runtime().GetOriginalCallerAddress()
+	metering := host.Metering()
+	contractCreate := &vmcommon.ContractCreateInput{
+		VMInput: vmcommon.VMInput{
+			OriginalCallerAddr: originalCaller,
+			CallerAddr:         sender,
+			Arguments:          data,
+			CallValue:          value,
+			GasPrice:           0,
+			GasProvided:        metering.BoundGasLimit(gasLimit),
+		},
+		ContractCode:         code,
+		ContractCodeMetadata: codeMetadata,
+	}
+
+	currentVMInput := host.Runtime().GetVMInput()
+	if len(currentVMInput.RelayerAddr) > 0 {
+		contractCreate.RelayerAddr = make([]byte, len(currentVMInput.RelayerAddr))
+		copy(contractCreate.RelayerAddr, currentVMInput.RelayerAddr)
+	}
+
+	return host.CreateNewContract(contractCreate, int(createContractCallType))
+}
+
+// GetNumReturnData VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetNumReturnData() int32 {
+	output := context.GetOutputContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetNumReturnData
+	err := metering.UseGasBoundedAndAddTracedGas(getNumReturnDataName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	returnData := output.ReturnData()
+	return int32(len(returnData))
+}
+
+// GetReturnDataSize VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetReturnDataSize(resultID int32) int32 {
+	output := context.GetOutputContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetReturnDataSize
+	err := metering.UseGasBoundedAndAddTracedGas(getReturnDataSizeName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	returnData := output.ReturnData()
+	if resultID >= int32(len(returnData)) || resultID < 0 {
+		context.FailExecution(vmhost.ErrInvalidArgument)
+		return 0
+	}
+
+	return int32(len(returnData[resultID]))
+}
+
+// GetReturnData VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetReturnData(resultID int32, dataOffset executor.MemPtr) int32 {
+	host := context.GetVMHost()
+
+	result := GetReturnDataWithHostAndTypedArgs(host, resultID)
+	if result == nil {
+		return 0
+	}
+
+	err := context.MemStoreWithCopyGas(dataOffset, result)
+	if err != nil {
+		context.FailExecution(err)
+		return 0
+	}
+
+	return int32(len(result))
+}
+
+func GetReturnDataWithHostAndTypedArgs(host vmhost.VMHost, resultID int32) []byte {
+	output := host.Output()
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetReturnData
+	err := metering.UseGasBoundedAndAddTracedGas(getReturnDataName, gasToUse)
+	if err != nil {
+		FailExecution(host, err)
+		return nil
+	}
+
+	returnData := output.ReturnData()
+	if resultID >= int32(len(returnData)) || resultID < 0 {
+		FailExecution(host, vmhost.ErrInvalidArgument)
+		return nil
+	}
+
+	return returnData[resultID]
+}
+
+// CleanReturnData VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) CleanReturnData() {
+	host := context.GetVMHost()
+	CleanReturnDataWithHost(host)
+}
+
+// CleanReturnDataWithHost - exposed version of v1_5_deleteFromReturnData for tests
+func CleanReturnDataWithHost(host vmhost.VMHost) {
+	output := host.Output()
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.CleanReturnData
+	err := metering.UseGasBoundedAndAddTracedGas(cleanReturnDataName, gasToUse)
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+
+	output.ClearReturnData()
+}
+
+// DeleteFromReturnData VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) DeleteFromReturnData(resultID int32) {
+	host := context.GetVMHost()
+	DeleteFromReturnDataWithHost(host, resultID)
+}
+
+// DeleteFromReturnDataWithHost - exposed version of v1_5_deleteFromReturnData for tests
+func DeleteFromReturnDataWithHost(host vmhost.VMHost, resultID int32) {
+	output := host.Output()
+	metering := host.Metering()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.DeleteFromReturnData
+	err := metering.UseGasBoundedAndAddTracedGas(deleteFromReturnDataName, gasToUse)
+	if err != nil {
+		FailExecution(host, err)
+		return
+	}
+
+	returnData := output.ReturnData()
+	if resultID >= 0 && resultID < int32(len(returnData)) {
+		if host.Runtime().FixRawHooksCopyGasLimits() {
+			shiftedEntries := uint64(len(returnData) - int(resultID) - 1)
+			shiftedBytes := math.MulUint64(shiftedEntries, 24)
+			copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, shiftedBytes)
+			err = metering.UseGasBounded(copyGas)
+			if err != nil {
+				FailExecution(host, err)
+				return
+			}
+		}
+		output.RemoveReturnData(uint32(resultID))
+	}
+}
+
+// GetOriginalTxHash VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetOriginalTxHash(dataOffset executor.MemPtr) {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetOriginalTxHash
+	err := metering.UseGasBoundedAndAddTracedGas(getOriginalTxHashName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	err = context.MemStore(dataOffset, runtime.GetOriginalTxHash())
+	if err != nil {
+		context.FailExecution(err)
+	}
+}
+
+// GetCurrentTxHash VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetCurrentTxHash(dataOffset executor.MemPtr) {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetCurrentTxHash
+	err := metering.UseGasBoundedAndAddTracedGas(getCurrentTxHashName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	err = context.MemStore(dataOffset, runtime.GetCurrentTxHash())
+	if err != nil {
+		context.FailExecution(err)
+	}
+}
+
+// GetPrevTxHash VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) GetPrevTxHash(dataOffset executor.MemPtr) {
+	runtime := context.GetRuntimeContext()
+	metering := context.GetMeteringContext()
+
+	gasToUse := metering.GasSchedule().BaseOpsAPICost.GetPrevTxHash
+	err := metering.UseGasBoundedAndAddTracedGas(getPrevTxHashName, gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	err = context.MemStore(dataOffset, runtime.GetPrevTxHash())
+	if err != nil {
+		context.FailExecution(err)
+	}
+}
+
+func prepareIndirectContractCallInput(
+	host vmhost.VMHost,
+	sender []byte,
+	value *big.Int,
+	gasLimit int64,
+	destination []byte,
+	function []byte,
+	data [][]byte,
+	_ uint64,
+	syncExecutionRequired bool,
+) (*vmcommon.ContractCallInput, error) {
+	runtime := host.Runtime()
+	metering := host.Metering()
+
+	if syncExecutionRequired && !host.AreInSameShard(runtime.GetContextAddress(), destination) {
+		return nil, vmhost.ErrSyncExecutionNotInSameShard
+	}
+
+	contractCallInput := &vmcommon.ContractCallInput{
+		VMInput: vmcommon.VMInput{
+			OriginalCallerAddr: host.Runtime().GetOriginalCallerAddress(),
+			CallerAddr:         sender,
+			Arguments:          data,
+			CallValue:          value,
+			GasPrice:           0,
+			GasProvided:        metering.BoundGasLimit(gasLimit),
+			CallType:           vm.DirectCall,
+		},
+		RecipientAddr: bytes.Clone(destination),
+		Function:      string(function),
+	}
+
+	currentVMInput := runtime.GetVMInput()
+	if len(currentVMInput.RelayerAddr) > 0 {
+		contractCallInput.RelayerAddr = make([]byte, len(currentVMInput.RelayerAddr))
+		copy(contractCallInput.RelayerAddr, currentVMInput.RelayerAddr)
+	}
+
+	return contractCallInput, nil
+}
+
+func (context *VMHooksImpl) getArgumentsFromMemory(
+	_ vmhost.VMHost,
+	numArguments int32,
+	argumentsLengthOffset executor.MemPtr,
+	dataOffset executor.MemPtr,
+) ([][]byte, int32, error) {
+	maxArgs := int32(maxNumArgumentsFromMemory)
+	if context.GetRuntimeContext().FixCorrectSmallIntAndGasLimits() {
+		maxArgs = maxNumArgumentsFromMemoryCapped
+	}
+	if numArguments < 0 || numArguments > maxArgs {
+		return nil, 0, fmt.Errorf("numArguments out of range (%d)", numArguments)
+	}
+
+	metering := context.GetMeteringContext()
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(numArguments))
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil && context.GetRuntimeContext().UseGasBoundedShouldFailExecution() {
+		return nil, 0, err
+	}
+
+	argumentsLengthData, err := context.MemLoad(argumentsLengthOffset, numArguments*4)
+	if err != nil {
+		return nil, 0, err
+	}
+	if context.GetRuntimeContext().FixCorrectSmallIntAndGasLimits() && len(argumentsLengthData) < int(numArguments)*4 {
+		return nil, 0, fmt.Errorf("arguments length data truncated: %w", executor.ErrMemoryBadBounds)
+	}
+
+	argumentLengths := createInt32Array(argumentsLengthData, numArguments)
+	data, err := context.MemLoadMultiple(dataOffset, argumentLengths)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	totalArgumentBytes := int32(0)
+	for _, length := range argumentLengths {
+		totalArgumentBytes += length
+	}
+
+	restOfLenForGasCopy := math.SubUint64(uint64(totalArgumentBytes), uint64(numArguments))
+	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, restOfLenForGasCopy)
+	err = metering.UseGasBounded(gasToUse)
+	if err != nil && context.GetRuntimeContext().UseGasBoundedShouldFailExecution() {
+		return nil, 0, err
+	}
+
+	return data, totalArgumentBytes, nil
+}
+
+func createInt32Array(rawData []byte, numIntegers int32) []int32 {
+	integers := make([]int32, numIntegers)
+	index := 0
+	for cursor := 0; cursor+4 <= len(rawData) && index < len(integers); cursor += 4 {
+		rawInt := rawData[cursor : cursor+4]
+		actualInt := binary.LittleEndian.Uint32(rawInt)
+		integers[index] = int32(actualInt)
+		index++
+	}
+	return integers
+}
+
+func executeOnDestContextFromAPI(host vmhost.VMHost, input *vmcommon.ContractCallInput) (*vmcommon.VMOutput, error) {
+	host.Async().SetAsyncArgumentsForCall(input)
+	vmOutput, isChildComplete, err := host.ExecuteOnDestContext(input)
+	if err != nil {
+		if host.Runtime().FixCorrectSmallIntAndGasLimits() {
+			_ = host.Async().CompleteChildConditional(true, nil, 0)
+		}
+		return vmOutput, err
+	}
+
+	err = host.Async().CompleteChildConditional(isChildComplete, nil, 0)
+	if err != nil {
+		return nil, err
+	}
+
+	return vmOutput, err
+}
