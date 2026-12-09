@@ -22,11 +22,11 @@
             "id": "deploy",
             "tx": {
                 "from": "address:my_address",
-                "contractCode": "drtsc:../output/crowdfunding-dcdt.drtsc.json",
+                "contractCode": "drtsc:../output/crowdfunding.drtsc.json",
                 "arguments": [
+                    "str:CROWD-123456",
                     "500,000,000,000",
-                    "123,000",
-                    "str:CROWD-123456"
+                    "123,000"
                 ],
                 "gasLimit": "5,000,000",
                 "gasPrice": "0"
@@ -54,7 +54,7 @@
                         "str:deadline": "123,000",
                         "str:tokenIdentifier": "str:CROWD-123456"
                     },
-                    "code": "drtsc:../output/crowdfunding-dcdt.drtsc.json"
+                    "code": "drtsc:../output/crowdfunding.drtsc.json"
                 }
             }
         }

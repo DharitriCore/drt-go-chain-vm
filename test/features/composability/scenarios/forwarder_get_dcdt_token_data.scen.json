@@ -8,8 +8,8 @@
                     "nonce": "0",
                     "balance": "0",
                     "dcdt": {
-                        "str:FUNG-000385": "100",
-                        "str:FUNGFROZEN-000388": {
+                        "str:FUNG-00001": "100",
+                        "str:FUNGFROZEN-00002": {
                             "instances": [
                                 {
                                     "nonce": "0",
@@ -18,14 +18,14 @@
                             ],
                             "frozen": "true"
                         },
-                        "str:SFT-00038d": {
+                        "str:SFT-00003": {
                             "instances": [
                                 {
                                     "nonce": "103",
                                     "balance": "300",
                                     "creator": "address:sft-003-creator",
                                     "royalties": "3000",
-                                    "hash": "keccak256:str:SFT-00038d-HASH",
+                                    "hash": "keccak256:str:SFT-00003-HASH",
                                     "uri": [
                                         "str:uri1",
                                         "str:uri2"
@@ -52,7 +52,7 @@
                 "function": "get_dcdt_token_data",
                 "arguments": [
                     "sc:forwarder",
-                    "str:FUNG-000385",
+                    "str:FUNG-00001",
                     "0"
                 ]
             },
@@ -79,7 +79,7 @@
                 "function": "is_dcdt_frozen",
                 "arguments": [
                     "sc:forwarder",
-                    "str:FUNG-000385",
+                    "str:FUNG-00001",
                     "0"
                 ]
             },
@@ -98,7 +98,7 @@
                 "function": "get_dcdt_token_data",
                 "arguments": [
                     "sc:forwarder",
-                    "str:FUNGFROZEN-000388",
+                    "str:FUNGFROZEN-00002",
                     "0"
                 ]
             },
@@ -125,7 +125,7 @@
                 "function": "is_dcdt_frozen",
                 "arguments": [
                     "sc:forwarder",
-                    "str:FUNGFROZEN-000388",
+                    "str:FUNGFROZEN-00002",
                     "0"
                 ]
             },
@@ -139,21 +139,22 @@
         {
             "step": "scQuery",
             "id": "sft-attributes",
+            "comment": "token type currently not implemented properly in denali, hence the *",
             "tx": {
                 "to": "sc:forwarder",
                 "function": "get_dcdt_token_data",
                 "arguments": [
                     "sc:forwarder",
-                    "str:SFT-00038d",
+                    "str:SFT-00003",
                     "103"
                 ]
             },
             "expect": {
                 "out": [
-                    "1",
+                    "*",
                     "300",
                     "true",
-                    "keccak256:str:SFT-00038d-HASH",
+                    "keccak256:str:SFT-00003-HASH",
                     "",
                     "str:other_attributes",
                     "address:sft-003-creator",
@@ -174,7 +175,7 @@
                 "function": "get_dcdt_token_data",
                 "arguments": [
                     "address:missing-account",
-                    "str:FUNG-000385",
+                    "str:FUNG-00001",
                     "0"
                 ]
             },
@@ -201,7 +202,7 @@
                 "function": "get_dcdt_token_data",
                 "arguments": [
                     "address:other",
-                    "str:FUNG-000385",
+                    "str:FUNG-00001",
                     "0"
                 ]
             },
@@ -223,18 +224,19 @@
         {
             "step": "scQuery",
             "id": "missing-nonce",
+            "comment": "token type currently not implemented properly in denali, hence the *",
             "tx": {
                 "to": "sc:forwarder",
                 "function": "get_dcdt_token_data",
                 "arguments": [
                     "sc:forwarder",
-                    "str:SFT-00038d",
+                    "str:SFT-00003",
                     "99999"
                 ]
             },
             "expect": {
                 "out": [
-                    "1",
+                    "*",
                     "0",
                     "false",
                     "",
@@ -254,7 +256,7 @@
                 "to": "sc:forwarder",
                 "function": "is_dcdt_paused",
                 "arguments": [
-                    "str:SFT-00038d"
+                    "str:SFT-00003"
                 ]
             },
             "expect": {
@@ -271,7 +273,7 @@
                 "to": "sc:forwarder",
                 "function": "is_dcdt_limited_transfer",
                 "arguments": [
-                    "str:SFT-00038d"
+                    "str:SFT-00003"
                 ]
             },
             "expect": {

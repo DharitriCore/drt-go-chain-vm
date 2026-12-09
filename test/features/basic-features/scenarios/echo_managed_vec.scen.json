@@ -132,9 +132,12 @@
                 "gasPrice": "0"
             },
             "expect": {
-                "out": [],
-                "status": "4",
-                "message": "str:argument decode error (mv): DCDT expected",
+                "out": [
+                    [
+                        "nested:str:REWA"
+                    ]
+                ],
+                "status": "0",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"

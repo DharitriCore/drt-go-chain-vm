@@ -186,9 +186,9 @@ func enableEpochsForRawHooksToggle(fixEnabled bool) vmcommon.EnableEpochsHandler
 
 func TestExecution_DeployWASM_Successful(t *testing.T) {
 	for _, fixEnabled := range []bool{false, true} {
-		expectedGasRemaining := uint64(410)
+		expectedGasRemaining := uint64(474)
 		if fixEnabled {
-			expectedGasRemaining = 409
+			expectedGasRemaining = 473
 		}
 		input := test.CreateTestContractCreateInputBuilder().
 			WithGasProvided(1000).
@@ -469,9 +469,9 @@ func TestExecution_Deploy_DisallowFloatingPoint(t *testing.T) {
 func TestExecution_DeployWASM_GasValidation(t *testing.T) {
 	for _, fixEnabled := range []bool{false, true} {
 		var gasProvided uint64
-		gasUsedByDeployment := uint64(590)
+		gasUsedByDeployment := uint64(526)
 		if fixEnabled {
-			gasUsedByDeployment = 591
+			gasUsedByDeployment = 527
 		}
 
 		inputBuilder := test.CreateTestContractCreateInputBuilder().
@@ -1307,7 +1307,7 @@ func TestExecution_ExecuteOnSameContext_Simple(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			expectedCost := executionCost
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedCost += 938
+				expectedCost += 814
 			}
 			verify.Ok().
 				// test.ParentAddress
@@ -1373,7 +1373,7 @@ func TestExecution_ExecuteOnSameContext_Prepare(t *testing.T) {
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			verify.Ok().
-				GasUsed(test.ParentAddress, 3404).
+				GasUsed(test.ParentAddress, 2910).
 				Balance(test.ParentAddress, 1000).
 				BalanceDelta(test.ParentAddress, -test.ParentTransferValue).
 				BalanceDelta(test.ParentTransferReceiver, test.ParentTransferValue).
@@ -1485,7 +1485,7 @@ func TestExecution_ExecuteOnSameContext_Successful(t *testing.T) {
 			WithGasProvided(test.GasProvided).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGasUsed := uint64(7497)
+			expectedParentGasUsed := uint64(6219)
 			extraCopyGas := uint64(0)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				extraCopyGas = 82
@@ -1559,7 +1559,7 @@ func TestExecution_ExecuteOnSameContext_Successful_BigInts(t *testing.T) {
 				// test.ParentAddress
 				Balance(test.ParentAddress, 1000).
 				BalanceDelta(test.ParentAddress, 0).
-				GasUsed(test.ParentAddress, 3460+test.ChildCompilationCostSameCtx+childExecutionCost+extraCopyGas).
+				GasUsed(test.ParentAddress, 2966+test.ChildCompilationCostSameCtx+childExecutionCost+extraCopyGas).
 				// test.ChildAddress
 				BalanceDelta(test.ChildAddress, 0).
 				GasUsed(test.ChildAddress, 0).
@@ -1624,9 +1624,9 @@ func TestExecution_ExecuteOnSameContext_Recursive_Direct(t *testing.T) {
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedGasUsed := uint64(41149)
+			expectedGasUsed := uint64(37309)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 41225
+				expectedGasUsed = 37385
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
@@ -1727,9 +1727,9 @@ func TestExecution_ExecuteOnSameContext_Recursive_Mutual_Methods(t *testing.T) {
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedGasUsed := uint64(45387)
+			expectedGasUsed := uint64(40907)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 45495
+				expectedGasUsed = 41015
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
@@ -1803,9 +1803,9 @@ func TestExecution_ExecuteOnSameContext_Recursive_Mutual_SCs(t *testing.T) {
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedGasUsed := uint64(24570)
+			expectedGasUsed := uint64(23665)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 24643
+				expectedGasUsed = 23738
 			}
 			verify.Ok().
 				// test.ParentAddress
@@ -1871,7 +1871,7 @@ func TestExecution_ExecuteOnDestContext_Prepare(t *testing.T) {
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
 				BalanceDelta(test.ParentAddress, -test.ParentTransferValue).
-				GasUsed(test.ParentAddress, 4309).
+				GasUsed(test.ParentAddress, 3730).
 				BalanceDelta(test.ParentTransferReceiver, test.ParentTransferValue).
 				GasRemaining(test.GasProvided-
 					test.ParentCompilationCostDestCtx-
@@ -2271,7 +2271,7 @@ func TestExecution_ExecuteOnDestContext_Successful(t *testing.T) {
 			WithGasProvided(test.GasProvided).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGasUsed := uint64(19730)
+			expectedParentGasUsed := uint64(19151)
 			expectedChildExecCost := childExecutionCost
 			extraParentCopyGas := uint64(0)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
@@ -2338,7 +2338,7 @@ func TestExecution_ExecuteOnDestContext_Successful_ChildReturns(t *testing.T) {
 			WithGasProvided(test.GasProvided).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGasUsed := uint64(4652)
+			expectedParentGasUsed := uint64(4073)
 			expectedChildExecCost := childExecutionCost
 			expectedParentAfterCost := parentGasAfterExecuteAPI
 			if host.Runtime().FixRawHooksCopyGasLimits() {
@@ -2443,9 +2443,9 @@ func TestExecution_ExecuteOnDestContext_GasRemaining(t *testing.T) {
 
 	childOutput, _, err := host.ExecuteOnDestContext(childInput)
 	verify := test.NewVMOutputVerifier(t, childOutput, err)
-	expectedGasRemaining := uint64(7758)
+	expectedGasRemaining := uint64(8157)
 	if host.Runtime().FixRawHooksCopyGasLimits() {
-		expectedGasRemaining = 7750
+		expectedGasRemaining = 8149
 	}
 	verify.Ok().
 		GasRemaining(expectedGasRemaining)
@@ -2476,9 +2476,9 @@ func TestExecution_ExecuteOnDestContext_Successful_BigInts(t *testing.T) {
 			WithGasProvided(test.GasProvided).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGasUsed := uint64(4366)
+			expectedParentGasUsed := uint64(3787)
 			extraParentCopyGas := uint64(0)
-			expectedChildGasUsed := uint64(2259)
+			expectedChildGasUsed := uint64(1860)
 			expectedChildExecCost := childExecutionCost
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				extraParentCopyGas = 21
@@ -2542,9 +2542,9 @@ func TestExecution_ExecuteOnDestContext_Recursive_Direct(t *testing.T) {
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedGasUsed := uint64(45468)
+			expectedGasUsed := uint64(40988)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 45559
+				expectedGasUsed = 41079
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
@@ -2605,9 +2605,9 @@ func TestExecution_ExecuteOnDestContext_Recursive_Mutual_Methods(t *testing.T) {
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedGasUsed := uint64(54023)
+			expectedGasUsed := uint64(48263)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 54167
+				expectedGasUsed = 48407
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
@@ -2685,11 +2685,11 @@ func TestExecution_ExecuteOnDestContext_Recursive_Mutual_SCs(t *testing.T) {
 
 	for i := 0; i < 1; i++ {
 		testCase.AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGas := uint64(22703)
+			expectedParentGas := uint64(21979)
 			expectedChildGas := uint64(20874)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedParentGas = 22758
-				expectedChildGas = 20927
+				expectedParentGas = 22034
+				expectedChildGas = 20384
 			}
 			verify.Ok().
 				// test.ParentAddress
@@ -3029,12 +3029,12 @@ func TestExecution_AsyncCall(t *testing.T) {
 
 		}).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGas := uint64(4159)
-			expectedChildGas := uint64(1297)
-			expectedRemaining := uint64(110544)
+			expectedParentGas := uint64(3649)
+			expectedChildGas := uint64(1155)
+			expectedRemaining := uint64(111196)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedParentGas = 4177
-				expectedChildGas = 1305
+				expectedParentGas = 3667
+				expectedChildGas = 1163
 				expectedRemaining = 116000 - expectedParentGas - expectedChildGas
 			}
 			verify.Ok().
@@ -3130,12 +3130,12 @@ func TestExecution_AsyncCall_Promises(t *testing.T) {
 			WithArguments([]byte{0}, big.NewInt(2000).Bytes(), big.NewInt(1000).Bytes()).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGas := uint64(5375)
-			expectedChildGas := uint64(1297)
-			expectedRemaining := uint64(109328)
+			expectedParentGas := uint64(4627)
+			expectedChildGas := uint64(1155)
+			expectedRemaining := uint64(110218)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedParentGas = 5459
-				expectedChildGas = 1305
+				expectedParentGas = 4711
+				expectedChildGas = 1163
 				expectedRemaining = 116000 - expectedParentGas - expectedChildGas
 			}
 			verify.Ok().
@@ -3188,10 +3188,10 @@ func TestExecution_AsyncCall_Promises_ChildFails(t *testing.T) {
 			host.Metering().GasSchedule().BaseOpsAPICost.AsyncCallbackGasLock = 3000
 		}).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGas := uint64(7252)
-			expectedRemaining := uint64(992748)
+			expectedParentGas := uint64(6504)
+			expectedRemaining := uint64(993496)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedParentGas = 7330
+				expectedParentGas = 6582
 				expectedRemaining = 1000000 - expectedParentGas
 			}
 			verify.Ok().
@@ -3232,11 +3232,11 @@ func TestExecution_AsyncCall_CallBackFails(t *testing.T) {
 			WithCurrentTxHash(txHash).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGas := uint64(198656)
-			expectedChildGas := uint64(1297)
+			expectedParentGas := uint64(198798)
+			expectedChildGas := uint64(1155)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedParentGas = 198648
-				expectedChildGas = 1305
+				expectedParentGas = 198790
+				expectedChildGas = 1163
 			}
 			verify.
 				Ok().
@@ -3296,12 +3296,12 @@ func TestExecution_AsyncCall_Promises_CallBackFails(t *testing.T) {
 		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
 		}).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedParentGas := uint64(106813)
-			expectedChildGas := uint64(1297)
-			expectedRemaining := uint64(91890)
+			expectedParentGas := uint64(106207)
+			expectedChildGas := uint64(1155)
+			expectedRemaining := uint64(92638)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedParentGas = 106873
-				expectedChildGas = 1305
+				expectedParentGas = 106267
+				expectedChildGas = 1163
 				expectedRemaining = 200000 - expectedParentGas - expectedChildGas
 			}
 			verify.
@@ -3367,16 +3367,16 @@ func TestExecution_CreateNewContract_Success(t *testing.T) {
 			}
 		}).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedGasUsed := uint64(16395)
-			expectedChildGas := uint64(590)
-			expectedGasRemaining := uint64(983015)
+			expectedGasUsed := uint64(16203)
+			expectedChildGas := uint64(526)
+			expectedGasRemaining := uint64(983271)
 			if host.Runtime().FixCorrectSmallIntAndGasLimits() {
-				expectedGasUsed = 22047
-				expectedGasRemaining = 977363
+				expectedGasUsed = 21771
+				expectedGasRemaining = 977703
 			}
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGasUsed += 515
-				expectedChildGas = 591
+				expectedChildGas = 527
 				expectedGasRemaining = 1_000_000 - expectedGasUsed - expectedChildGas
 			}
 			verify.Ok().
@@ -4114,7 +4114,7 @@ func makeBytecodeWithLocals(numLocals uint64) []byte {
 // modifyERC20BytecodeWithCustomTransferEvent rewrites the bytecode of the ERC20
 // contract to change the first bytes of its transferEvent bytes
 func modifyERC20BytecodeWithCustomTransferEvent(erc20Bytecode []byte, replaceBytes []byte) {
-	transferEventBytecodeOffset := 0x144B
+	transferEventBytecodeOffset := 0xf2f
 
 	for i, b := range replaceBytes {
 		erc20Bytecode[transferEventBytecodeOffset+i] = b

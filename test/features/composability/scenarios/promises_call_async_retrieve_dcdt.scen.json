@@ -11,7 +11,7 @@
                     "nonce": "0",
                     "balance": "0",
                     "dcdt": {
-                        "str:TEST-000390": "1000"
+                        "str:TEST-TOKENA": "1000"
                     },
                     "code": "drtsc:../vault/output/vault.drtsc.json"
                 },
@@ -31,7 +31,7 @@
                 "function": "forward_promise_retrieve_funds",
                 "arguments": [
                     "sc:vault",
-                    "str:TEST-000390",
+                    "str:TEST-TOKENA",
                     "0",
                     "1000"
                 ],
@@ -52,7 +52,7 @@
                         "data": [
                             "str:AsyncCall",
                             "str:retrieve_funds",
-                            "str:TEST-000390",
+                            "str:TEST-TOKENA",
                             "0",
                             "1000"
                         ]
@@ -62,7 +62,7 @@
                         "endpoint": "str:retrieve_funds",
                         "topics": [
                             "str:retrieve_funds",
-                            "str:TEST-000390",
+                            "str:TEST-TOKENA",
                             "0",
                             "1000"
                         ],
@@ -74,7 +74,7 @@
                         "address": "sc:vault",
                         "endpoint": "str:DCDTTransfer",
                         "topics": [
-                            "str:TEST-000390",
+                            "str:TEST-TOKENA",
                             "0",
                             "1000",
                             "sc:forwarder"
@@ -82,7 +82,7 @@
                         "data": [
                             "str:BackTransfer",
                             "str:DCDTTransfer",
-                            "str:TEST-000390",
+                            "str:TEST-TOKENA",
                             "1000"
                         ]
                     },
@@ -90,8 +90,18 @@
                         "address": "sc:forwarder",
                         "endpoint": "str:retrieve_funds_callback",
                         "topics": [
+                            "str:promises_callback"
+                        ],
+                        "data": [
+                            ""
+                        ]
+                    },
+                    {
+                        "address": "sc:forwarder",
+                        "endpoint": "str:retrieve_funds_callback",
+                        "topics": [
                             "str:retrieve_funds_callback",
-                            "str:TEST-000390",
+                            "str:TEST-TOKENA",
                             "0",
                             "1000"
                         ],
@@ -123,7 +133,7 @@
                     "nonce": "0",
                     "balance": "0",
                     "dcdt": {
-                        "str:TEST-000390": "1000"
+                        "str:TEST-TOKENA": "1000"
                     },
                     "storage": "*",
                     "code": "drtsc:../forwarder/output/forwarder.drtsc.json"

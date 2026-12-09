@@ -1,0 +1,49 @@
+go clean -cache -testcache
+VMEXECUTOR="wasmer2" go test ./...
+?   	github.com/DharitriCore/drt-go-chain-vm/cmd/scenariostest	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/cmd/testgen/dns	[no test files]
+ok  	github.com/DharitriCore/drt-go-chain-vm/config	0.012s
+?   	github.com/DharitriCore/drt-go-chain-vm/crypto	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/crypto/factory	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/crypto/hashing	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/crypto/signing	[no test files]
+ok  	github.com/DharitriCore/drt-go-chain-vm/crypto/signing/bls	0.076s
+?   	github.com/DharitriCore/drt-go-chain-vm/crypto/signing/ed25519	[no test files]
+ok  	github.com/DharitriCore/drt-go-chain-vm/crypto/signing/secp256	0.031s
+?   	github.com/DharitriCore/drt-go-chain-vm/executor	[no test files]
+ok  	github.com/DharitriCore/drt-go-chain-vm/executor/wrapper	0.016s
+ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.3	0.013s
+ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.4	0.013s
+ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/delegation/v0.5	0.016s
+ok  	github.com/DharitriCore/drt-go-chain-vm/fuzz/dex/v0.1	0.010s
+?   	github.com/DharitriCore/drt-go-chain-vm/fuzz/util	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/fuzz/weightedroulette	[no test files]
+ok  	github.com/DharitriCore/drt-go-chain-vm/integrationTests/features	0.963s
+ok  	github.com/DharitriCore/drt-go-chain-vm/integrationTests/json	13.318s
+ok  	github.com/DharitriCore/drt-go-chain-vm/math	0.253s
+?   	github.com/DharitriCore/drt-go-chain-vm/mock/context	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/mock/contracts	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/scenario	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/scenario/gasSchedules	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/scenario/gasSchedules/scripts	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/test/contracts/big-floats-2/generateRandomData	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/testcommon	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/testcommon/testexecutor	[no test files]
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost	0.009s
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/contexts	0.134s
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hostCore	0.013s
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest	47.358s
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/executor	0.580s
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/panictests	6.243s
+?   	github.com/DharitriCore/drt-go-chain-vm/vmhost/hosttest/tools	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/vmhost/mock	[no test files]
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/verifier	0.006s
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhooks	0.005s
+?   	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhooks/generate	[no test files]
+?   	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhooks/generate/cmd	[no test files]
+ok  	github.com/DharitriCore/drt-go-chain-vm/vmhost/vmhookstest	0.241s
+ok  	github.com/DharitriCore/drt-go-chain-vm/wasmer2	0.062s
+make test-wasmer2-amd64
+make[1]: Entering directory '/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm'
+make[1]: Nothing to be done for 'test-wasmer2-amd64'.
+make[1]: Leaving directory '/home/divesh/Desktop/dec1newerabegins/ccc/ccc3/ccc4/vm-go/final/drt-go-chain-vm'

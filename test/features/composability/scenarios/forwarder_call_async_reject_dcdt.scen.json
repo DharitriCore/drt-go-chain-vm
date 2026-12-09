@@ -65,10 +65,7 @@
                         "address": "sc:forwarder",
                         "endpoint": "str:callBack",
                         "topics": [
-                            "str:retrieve_funds_callback",
-                            "str:REWA",
-                            "",
-                            ""
+                            "str:async_callback"
                         ],
                         "data": [
                             ""

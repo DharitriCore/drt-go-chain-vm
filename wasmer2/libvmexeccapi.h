@@ -17,7 +17,11 @@
 /**
  * The code of an error: one variant per error, the number is the one the C API returns.
  */
-enum vm_exec_error_code {
+enum vm_exec_error_code
+#if __STDC_VERSION__ >= 202311L
+  : uint32_t
+#endif // __STDC_VERSION__ >= 202311L
+ {
   VM_EXEC_ERROR_CODE_VM_HOOKS_ALREADY_SET = 101,
   VM_EXEC_ERROR_CODE_INSTANCE_CONFIG_WRITE_LOCK = 102,
   VM_EXEC_ERROR_CODE_EMPTY_CODE = 201,
@@ -74,7 +78,11 @@ enum vm_exec_error_code {
   VM_EXEC_ERROR_CODE_RESET_FAILED = 603,
   VM_EXEC_ERROR_CODE_CACHE_SERIALIZE = 701,
 };
+#if __STDC_VERSION__ >= 202311L
+typedef enum vm_exec_error_code vm_exec_error_code;
+#else
 typedef uint32_t vm_exec_error_code;
+#endif // __STDC_VERSION__ >= 202311L
 
 /**
  * The result of a C API function: [`VM_EXEC_OK`], or the code of the error.
@@ -675,7 +683,7 @@ vm_exec_result_t vm_exec_executor_set_vm_hooks_ptr(struct vm_exec_executor_t *ex
 void vm_exec_executor_destroy(struct vm_exec_executor_t *executor_ptr);
 
 /**
- * Returns the hash of the C header (`libvmoaeccapi.h`) generated together with this library:
+ * Returns the hash of the C header (`libvmexeccapi.h`) generated together with this library:
  * FNV-1a, 64 bits, of the whole file.
  *
  * The host compiles against a copy of the header and loads the library separately. A library

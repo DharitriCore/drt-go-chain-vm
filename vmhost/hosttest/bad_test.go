@@ -238,7 +238,7 @@ func TestBadContract_NoPanic_BadRecursive(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
-				HasRuntimeErrors(vmhost.ErrExecutionFailed.Error())
+				HasRuntimeErrors(vmhost.ErrStackLimit.Error())
 		})
 }
 

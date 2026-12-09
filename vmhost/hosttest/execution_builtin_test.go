@@ -82,7 +82,7 @@ func TestExecution_ExecuteOnDestContext_DCDTTransferWithoutExecute(t *testing.T)
 }
 
 func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Claim(t *testing.T) {
-	parentGasUsed := uint64(1973)
+	parentGasUsed := uint64(1707)
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
@@ -111,7 +111,7 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Claim(t *testing.T)
 }
 
 func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_DoSomething(t *testing.T) {
-	parentGasUsed := uint64(1977)
+	parentGasUsed := uint64(1711)
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).

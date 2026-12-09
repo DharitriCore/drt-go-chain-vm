@@ -44,8 +44,9 @@
                 "from": "address:digital_cash_owner_address",
                 "contractCode": "drtsc:../output/digital-cash.drtsc.json",
                 "arguments": [
-                    "10",
-                    "str:REWA"
+                    "false",
+                    "str:REWA-000000",
+                    "10"
                 ],
                 "gasLimit": "5,000,000",
                 "gasPrice": "0"
@@ -64,13 +65,8 @@
                     "nonce": "0",
                     "balance": "0",
                     "storage": {
-                        "str:fee|nested:str:REWA": "10",
-                        "str:whitelistedFeeTokens|str:.len": "1",
-                        "str:whitelistedFeeTokens|str:.item|u32:1": "str:REWA",
-                        "str:whitelistedFeeTokens|str:.index|nested:str:REWA": "1",
-                        "str:allTimeFeeTokens|str:.len": "1",
-                        "str:allTimeFeeTokens|str:.item|u32:1": "str:REWA",
-                        "str:allTimeFeeTokens|str:.index|nested:str:REWA": "1"
+                        "str:feesDisabled": "false",
+                        "str:baseFee|nested:str:REWA-000000": "10"
                     },
                     "code": "drtsc:../output/digital-cash.drtsc.json"
                 },

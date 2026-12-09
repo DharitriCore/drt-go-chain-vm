@@ -10,7 +10,7 @@
                 "sc:forwarder": {
                     "nonce": "0",
                     "balance": "1000",
-                    "code": "drtsc:../forwarder-barnard/output/forwarder-barnard.drtsc.json"
+                    "code": "drtsc:../forwarder/output/forwarder.drtsc.json"
                 },
                 "sc:vault": {
                     "nonce": "0",
@@ -68,7 +68,7 @@
                         "endpoint": "str:accept_funds",
                         "topics": [
                             "str:accept_funds",
-                            "str:REWA",
+                            "str:REWA-000000",
                             "0",
                             "100"
                         ],

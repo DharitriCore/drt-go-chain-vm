@@ -22,11 +22,11 @@
             "id": "deploy",
             "tx": {
                 "from": "address:my_address",
-                "contractCode": "drtsc:../output/crowdfunding-dcdt.drtsc.json",
+                "contractCode": "drtsc:../output/crowdfunding.drtsc.json",
                 "arguments": [
+                    "str:REWA-000000",
                     "500,000,000,000",
-                    "123,000",
-                    "str:REWA"
+                    "123,000"
                 ],
                 "gasLimit": "5,000,000",
                 "gasPrice": "0"
@@ -52,9 +52,9 @@
                     "storage": {
                         "str:target": "500,000,000,000",
                         "str:deadline": "123,000",
-                        "str:tokenIdentifier": "str:REWA"
+                        "str:tokenIdentifier": "str:REWA-000000"
                     },
-                    "code": "drtsc:../output/crowdfunding-dcdt.drtsc.json"
+                    "code": "drtsc:../output/crowdfunding.drtsc.json"
                 }
             }
         }

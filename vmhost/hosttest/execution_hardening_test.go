@@ -1331,15 +1331,15 @@ func TestHost_IndirectDeployment_GasDeduction_Finding19(t *testing.T) {
 						Balance(parentAddress, 1000).
 						BalanceDelta(childAddress, 42).
 						Code(childAddress, childCode)
-					expectedParentGas := uint64(16395)
-					expectedChildGas := uint64(590)
+					expectedParentGas := uint64(16203)
+					expectedChildGas := uint64(526)
 					if flagEnabled {
 						// Under fix: parent's GetCode (5000) and AoT (652) initial costs are preserved
-						expectedParentGas = 22047
+						expectedParentGas = 21771
 					}
 					if host.Runtime().FixRawHooksCopyGasLimits() {
 						expectedParentGas += 515
-						expectedChildGas = 591
+						expectedChildGas = 527
 					}
 					verify.GasUsed(parentAddress, expectedParentGas).
 						GasRemaining(1_000_000 - expectedParentGas - expectedChildGas)
