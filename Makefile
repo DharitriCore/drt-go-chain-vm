@@ -123,7 +123,7 @@ ifndef SANDBOX
 	$(error SANDBOX variable is undefined)
 endif
 	rm -rf ${SANDBOX}/sc-delegation-rs
-	git clone --depth=1 --branch=master https://github.com/DharitriCore/drt-sc-delegation.git ${SANDBOX}/sc-delegation-rs
+	git clone --depth=1 --branch=main https://github.com/DharitriCore/drt-sc-delegation.git ${SANDBOX}/sc-delegation-rs
 	rm -rf ${SANDBOX}/sc-delegation-rs/.git
 	drtpy contract build ${SANDBOX}/sc-delegation-rs
 	drtpy contract test --directory="tests" ${SANDBOX}/sc-delegation-rs
@@ -135,7 +135,7 @@ ifndef SANDBOX
 	$(error SANDBOX variable is undefined)
 endif
 	rm -rf ${SANDBOX}/sc-dns-rs
-	git clone --depth=1 --branch=master https://github.com/DharitriCore/drt-sc-dns.git ${SANDBOX}/sc-dns-rs
+	git clone --depth=1 --branch=main https://github.com/DharitriCore/drt-sc-dns.git ${SANDBOX}/sc-dns-rs
 	rm -rf ${SANDBOX}/sc-dns-rs/.git
 	drtpy contract build ${SANDBOX}/sc-dns-rs
 	drtpy contract test --directory="tests" ${SANDBOX}/sc-dns-rs
