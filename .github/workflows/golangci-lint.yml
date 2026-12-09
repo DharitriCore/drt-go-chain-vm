@@ -3,7 +3,7 @@ name: golangci-lint
 on:
   push:
     branches:
-      - main
+      - drt/drwa/with-errors-fix
   pull_request:
     branches: [ main, feat/*, rc/* ]
 

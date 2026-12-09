@@ -2,7 +2,7 @@ name: Build and run tests
 
 on:
   push:
-    branches: [ main,  rc/*, feat/*]
+    branches: [ drt/drwa/with-errors-fix,  rc/*, feat/*]
   pull_request:
     branches: [ main, feat/*, rc/* ]
   workflow_dispatch:
