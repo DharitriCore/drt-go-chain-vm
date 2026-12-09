@@ -3,7 +3,7 @@
     "steps": [
         {
             "step": "transfer",
-            "id": "slip some ERD directly into the contract",
+            "id": "slip some DRT directly into the contract",
             "tx": {
                 "from": "''endless_sack_of_drt___________s1",
                 "to": "sc:delegation",
