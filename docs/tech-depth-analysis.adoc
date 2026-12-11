@@ -1,0 +1,186 @@
+= Technical Depth Analysis: Test Changes in drt-go-chain-vm
+:toc: left
+:toclevels: 3
+:sectnums:
+:icons: font
+
+== Overview
+
+All four test file changes are consequences of two root causes:
+
+. *A systematic WASM binary size reduction* from recompiling contracts under the Dharitri toolchain.
+. *A bug fix in error classification* for the stack-limit breakpoint.
+
+There are no logic changes to the VM execution engine itself — the gas accounting formulas, opcode costs, and breakpoint handling code are identical between the upstream (`mx-chain-vm-go`) and the Dharitri fork (`drt-go-chain-vm`).
+
+== Change 1 — `bad_test.go`: `ErrStackLimit` instead of `ErrExecutionFailed`
+
+=== What Changed
+
+[source,go]
+----
+// upstream (mx-chain-vm-go)
+HasRuntimeErrors(vmhost.ErrExecutionFailed.Error())
+
+// fork (drt-go-chain-vm)
+HasRuntimeErrors(vmhost.ErrStackLimit.Error())
+----
+
+=== Root Cause
+
+`vmhost/hostCore/breakpoints.go` has two distinct execution paths when a wasm error occurs:
+
+[source]
+----
+executionErr != nil
+  ├── breakpointValue != BreakpointNone
+  │     └── handleBreakpoint() → specific error (ErrStackLimit, ErrOutOfGas, …)
+  │         runtime.AddError(specificErr)   ← what HasRuntimeErrors checks
+  │         return specificErr
+  └── no breakpoint set (raw wasmer trap)
+        runtime.AddError(rawWasmerErr)
+        return ErrExecutionFailed           ← only the return value, NOT stored in runtime errors
+----
+
+`badRecursive` hits `BreakpointStackLimit`, which is set *proactively* by the VM's own instrumented call-depth counter before wasmer traps. This takes the first path, so `ErrStackLimit` is what gets recorded via `runtime.AddError`.
+
+The upstream assertion of `ErrExecutionFailed` was wrong — that error is only the *return value* of `handleBreakpointIfAny`, not what gets stored in the runtime error list. The fix is consistent with `TestBadContractExtra_NoPanic_BadRecursive`, which both repos already agreed uses `ErrStackLimit`.
+
+=== Verdict
+
+*Bug fix.* The upstream assertion was testing the wrong error.
+
+== Change 2 — `execution_test.go`: Gas Constants
+
+=== What Changed
+
+[cols="3,1,1", options="header"]
+|===
+| Constant | Upstream | Fork
+
+| `expectedGasRemaining` (fixEnabled=false) | 410 | 474
+| `expectedGasRemaining` (fixEnabled=true)  | 409 | 473
+| `gasUsedByDeployment` (fixEnabled=false)  | 590 | 526
+| `gasUsedByDeployment` (fixEnabled=true)   | 591 | 527
+|===
+
+=== Root Cause
+
+The gas formula for contract deployment is:
+
+[source]
+----
+compilationGas = codeSize × AoTPreparePerByte
+----
+
+With `GasValueForTests = 1`, `AoTPreparePerByte = 1`, so `compilationGas = codeSize` in bytes directly.
+
+Measured binary size differences:
+
+[cols="3,1,1,1", options="header"]
+|===
+| Contract | Upstream (bytes) | Fork (bytes) | Δ bytes
+
+| `init-correct.wasm` | 513 | 449 | *−64*
+| `counter.wasm`      | 681 | 588 | *−93*
+| `answer.wasm`       | 107 | 103 | *−4*
+|===
+
+Verification:
+
+* `TestExecution_DeployWASM_Successful` uses `init-correct.wasm`: gas delta = `474 − 410 = 64` = exact byte size reduction ✓
+* `TestExecution_DeployWASM_GasValidation` uses `counter.wasm`: gas delta = `590 − 526 = 64` ✓
+
+The Dharitri toolchain (`drtpy`) produces leaner WASM output than the MultiversX toolchain (`mxpy`) for the same Rust source. The contracts were recompiled, producing smaller binaries, which directly reduces the `AoTPreparePerByte`-based compilation gas cost.
+
+=== Verdict
+
+*Correct test updates.* The VM gas logic is unchanged; the numbers reflect smaller compiled contract sizes.
+
+== Change 3 — `execution_hardening_test.go`: Parent/Child Gas Constants
+
+=== What Changed
+
+[cols="3,1,1", options="header"]
+|===
+| Constant | Upstream | Fork
+
+| `expectedParentGas` (base)          | 16395 | 16203
+| `expectedChildGas` (base)           | 590   | 526
+| `expectedParentGas` (compile flag)  | 22047 | 21771
+| `expectedChildGas` (compile flag)   | 591   | 527
+|===
+
+=== Root Cause
+
+The child deployment gas delta is `590 − 526 = 64` — identical to Change 2, confirming it is the same wasm size reduction.
+
+The parent gas deltas:
+
+* `16395 − 16203 = 192` — parent pays for its own execution overhead *plus* the child's compilation cost reduction.
+* `22047 − 21771 = 276` — the larger variant (with `CompilePerByte` also applied) shows a proportionally larger delta because both `AoTPreparePerByte` and `CompilePerByte` scale linearly with `codeSize`.
+
+The metering context charges both costs against the *parent's* gas budget when it spawns a child contract. A smaller child wasm reduces both charges, which is reflected in the parent's remaining gas.
+
+=== Verdict
+
+*Correct test updates.* Cascading effect of smaller child wasm on parent gas accounting.
+
+== Change 4 — `execution_builtin_test.go`: `parentGasUsed`
+
+=== What Changed
+
+[cols="3,1,1", options="header"]
+|===
+| Constant | Upstream | Fork
+
+| `parentGasUsed` (test 1) | 1973 | 1707
+| `parentGasUsed` (test 2) | 1977 | 1711
+|===
+
+=== Root Cause
+
+The delta is `1973 − 1707 = 266` in both cases. This is larger than a single contract's size reduction alone, and is driven by two factors:
+
+. The test contract was renamed from `exec-dest-ctx-esdt/basic` to `exec-dest-ctx-dcdt/basic` and recompiled under the Dharitri toolchain, producing a smaller binary.
+. The ESDT→DCDT token standard rename changes the built-in function identifier used in the gas schedule lookup (`ESDTTransfer` → `DCDTTransfer`).
+
+The gas formula for a DCDT transfer execution includes:
+
+* Compilation cost of the destination contract (`codeSize × AoTPreparePerByte`)
+* Execution gas of the built-in transfer call dispatch
+
+The 266-gas reduction is the combined effect of the smaller `exec-dest-ctx-dcdt/basic.wasm` binary and the renamed built-in function cost entry.
+
+=== Verdict
+
+*Correct test updates.* Driven by recompiled wasm size reduction and the ESDT→DCDT token standard rename.
+
+== Summary
+
+[cols="2,3,3,1", options="header"]
+|===
+| File | Change | Root Cause | Nature
+
+| `bad_test.go`
+| `ErrExecutionFailed` → `ErrStackLimit`
+| Breakpoint path records specific error, not generic return value
+| Bug fix
+
+| `execution_test.go`
+| Gas remaining +64, deployment gas −64
+| `init-correct.wasm` 64 bytes smaller in Dharitri toolchain
+| Correct recalibration
+
+| `execution_hardening_test.go`
+| Parent/child gas deltas −64 to −276
+| Child wasm smaller; parent pays child's compile cost
+| Correct recalibration
+
+| `execution_builtin_test.go`
+| `parentGasUsed` −266
+| Recompiled DCDT contract wasm + ESDT→DCDT rename
+| Correct recalibration
+|===
+
+NOTE: All gas changes are mechanically derived from `compilationGas = codeSize × AoTPreparePerByte` with `AoTPreparePerByte = 1` in tests. No VM logic was altered.

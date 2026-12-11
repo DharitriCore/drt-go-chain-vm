@@ -7,9 +7,9 @@ require (
 	github.com/DharitriCore/drt-go-chain-core v0.0.0-20261202095302-bc9922cc14b4
 	github.com/DharitriCore/drt-go-chain-crypto v0.0.0-20261203103900-9819c31c9eb1
 	github.com/DharitriCore/drt-go-chain-logger v0.0.0-20261202121647-752f55496d4b
-	github.com/DharitriCore/drt-go-chain-scenario v0.0.0-20261204115010-71cbd7a791b4
+	github.com/DharitriCore/drt-go-chain-scenario v0.0.0-20261211070829-5a9dfa37ac6a
 	github.com/DharitriCore/drt-go-chain-storage v0.0.0-20261203105600-ed8e024b6c84
-	github.com/DharitriCore/drt-go-chain-vm-common v0.0.0-20261207105834-416e07db5639
+	github.com/DharitriCore/drt-go-chain-vm-common v0.0.0-20261211065715-dec31290452c
 	github.com/awalterschulze/gographviz v2.0.3+incompatible
 	github.com/btcsuite/btcd/btcec/v2 v2.5.0
 	github.com/btcsuite/btcd/chaincfg/chainhash v1.2.0
