@@ -2,7 +2,7 @@ name: Code-coverage
 
 on:
   push:
-    branches: [ drt/drwa/with-errors-fix, rc/*, feat/* ]
+    branches: [ drt/drwa/common-fix, rc/*, feat/* ]
   pull_request:
     branches: [ main, feat/*, rc/* ]
   workflow_dispatch:
