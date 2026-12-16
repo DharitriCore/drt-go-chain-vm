@@ -701,12 +701,7 @@ func (context *VMHooksImpl) MBufferFromSmallIntSigned(mBufferHandle int32, value
 		return
 	}
 
-	var valueBytes []byte
-	if context.GetRuntimeContext().FixCorrectSmallIntAndGasLimits() {
-		valueBytes = twos.ToBytes(big.NewInt(value))
-	} else {
-		valueBytes = big.NewInt(0).SetInt64(value).Bytes()
-	}
+	valueBytes := big.NewInt(0).SetInt64(value).Bytes()
 	managedType.SetBytes(mBufferHandle, valueBytes)
 }
 
