@@ -647,22 +647,22 @@ func TestManBuffers_MBufferFromSmallIntSigned_Negatives(t *testing.T) {
 		expectedOut int64
 	}{
 		{
-			name:        "flag enabled: negative 5 returns positive magnitude 5",
+			name:        "flag enabled: negative 5 preserves sign",
 			flagEnabled: true,
 			input:       -5,
-			expectedOut: 5,
+			expectedOut: -5,
 		},
 		{
-			name:        "flag enabled: negative 1 returns positive magnitude 1",
+			name:        "flag enabled: negative 1 preserves sign",
 			flagEnabled: true,
 			input:       -1,
-			expectedOut: 1,
+			expectedOut: -1,
 		},
 		{
-			name:        "flag enabled: negative 123456 returns positive magnitude 123456",
+			name:        "flag enabled: negative 123456 preserves sign",
 			flagEnabled: true,
 			input:       -123456,
-			expectedOut: 123456,
+			expectedOut: -123456,
 		},
 		{
 			name:        "flag disabled: negative 5 returns positive magnitude 5 (old behavior)",
