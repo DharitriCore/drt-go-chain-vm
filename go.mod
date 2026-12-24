@@ -3,13 +3,13 @@ module github.com/DharitriCore/drt-go-chain-vm
 go 1.26
 
 require (
-	github.com/DharitriCore/drt-go-bigint v0.0.0-20261204103141-adfc02ba2ad2
-	github.com/DharitriCore/drt-go-chain-core v0.0.0-20261202095302-bc9922cc14b4
-	github.com/DharitriCore/drt-go-chain-crypto v0.0.0-20261223055042-f7dcc353aa0d
-	github.com/DharitriCore/drt-go-chain-logger v0.0.0-20261202121647-752f55496d4b
-	github.com/DharitriCore/drt-go-chain-scenario v0.0.0-20261218101333-7ef7f69f655a
-	github.com/DharitriCore/drt-go-chain-storage v0.0.0-20261203105600-ed8e024b6c84
-	github.com/DharitriCore/drt-go-chain-vm-common v0.0.0-20261218090913-e1180019e113
+	github.com/DharitriCore/drt-go-bigint v0.0.0-20261224101841-21d32a041d87
+	github.com/DharitriCore/drt-go-chain-core v0.0.0-20261224103436-2411800f75f9
+	github.com/DharitriCore/drt-go-chain-crypto v0.0.0-20261224113640-5f6f52243414
+	github.com/DharitriCore/drt-go-chain-logger v0.0.0-20261224110628-3bc082541212
+	github.com/DharitriCore/drt-go-chain-scenario v0.0.0-20261224121815-43dfac1d6382
+	github.com/DharitriCore/drt-go-chain-storage v0.0.0-20261224114400-44c54281f4ca
+	github.com/DharitriCore/drt-go-chain-vm-common v0.0.0-20261224115337-15112bc611aa
 	github.com/awalterschulze/gographviz v2.0.3+incompatible
 	github.com/btcsuite/btcd/btcec/v2 v2.5.0
 	github.com/btcsuite/btcd/chaincfg/chainhash v1.2.0
