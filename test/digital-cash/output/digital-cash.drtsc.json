@@ -1,0 +1,492 @@
+{
+    "buildInfo": {
+        "rustc": {
+            "version": "1.96.0",
+            "commitHash": "ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96",
+            "commitDate": "2026-05-25",
+            "channel": "Stable",
+            "host": "x86_64-unknown-linux-gnu",
+            "short": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+            "llvmVersion": "22.1"
+        },
+        "contractCrate": {
+            "name": "digital-cash",
+            "version": "0.0.0"
+        },
+        "framework": {
+            "name": "dharitri-sc",
+            "version": "0.66.3"
+        }
+    },
+    "abi": {
+        "name": "DigitalCash",
+        "constructor": {
+            "docs": [
+                "Initializes the digital cash contract with fee configuration.",
+                "",
+                "# Arguments",
+                "* `fees_disabled` - Global toggle to disable fee requirements",
+                "* `fee_variants` - List of (token_id, fee_amount) pairs to configure accepted fee tokens"
+            ],
+            "inputs": [
+                {
+                    "name": "fees_disabled",
+                    "type": "bool"
+                },
+                {
+                    "name": "fee_variants",
+                    "type": "variadic<multi<TokenId,BigUint>>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        "endpoints": [
+            {
+                "docs": [
+                    "Enables or disables the fee requirement globally.",
+                    "",
+                    "# Preconditions",
+                    "- None",
+                    "",
+                    "# Requirements",
+                    "- Must be called by the contract owner",
+                    "",
+                    "# Outcomes",
+                    "- When set to `true`: fee validation is skipped for all operations",
+                    "- When set to `false`: fees are required based on configured fee variants",
+                    "- Affects all future deposit creation and claim operations",
+                    "",
+                    "# Panics",
+                    "- If caller is not the contract owner (enforced by #[only_owner])"
+                ],
+                "name": "setFeesDisabled",
+                "rustMethodName": "set_fees_disabled",
+                "onlyOwner": true,
+                "mutability": "mutable",
+                "inputs": [
+                    {
+                        "name": "fees_disabled",
+                        "type": "bool"
+                    }
+                ],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Updates the fee configuration for a specific token.",
+                    "",
+                    "This unified endpoint handles adding new fee tokens, updating existing fees,",
+                    "and removing fee tokens (by setting amount to zero).",
+                    "",
+                    "# Preconditions",
+                    "- None",
+                    "",
+                    "# Requirements",
+                    "- Must be called by the contract owner",
+                    "",
+                    "# Outcomes",
+                    "- If fee_amount > 0: token is configured as valid fee token with specified base fee",
+                    "- If fee_amount == 0: effectively disables fees for that token (will panic if used)",
+                    "- Fee is charged per fund: total_fee = base_fee × number_of_funds_in_deposit",
+                    "",
+                    "# Panics",
+                    "- If caller is not the contract owner (enforced by #[only_owner])"
+                ],
+                "name": "setFee",
+                "rustMethodName": "set_fee",
+                "onlyOwner": true,
+                "mutability": "mutable",
+                "inputs": [
+                    {
+                        "name": "fee_token",
+                        "type": "TokenId"
+                    },
+                    {
+                        "name": "fee_amount",
+                        "type": "BigUint"
+                    }
+                ],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Withdraws all collected fees to the contract owner.",
+                    "",
+                    "# Preconditions",
+                    "- None (works even if no fees collected)",
+                    "",
+                    "# Requirements",
+                    "- Must be called by the contract owner",
+                    "",
+                    "# Outcomes",
+                    "- All collected fees across all tokens are transferred to the caller",
+                    "- Collected fees storage is cleared",
+                    "- If no fees collected, no transfer occurs (returns early)",
+                    "- Supports multiple tokens in a single multi-transfer transaction",
+                    "",
+                    "# Panics",
+                    "- If caller is not the contract owner (enforced by #[only_owner])"
+                ],
+                "name": "claimFees",
+                "rustMethodName": "claim_fees",
+                "onlyOwner": true,
+                "mutability": "mutable",
+                "inputs": [],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Pays the required fee and funds a deposit in one transaction.",
+                    "",
+                    "# Preconditions",
+                    "- At least one payment must be provided",
+                    "- If fees are enabled: first payment is taken entirely as fee, remaining are funds",
+                    "- If fees are disabled: all payments are treated as funds",
+                    "- If updating existing deposit: caller must be the original depositor",
+                    "- Fee token must match existing fee token if deposit already has fees",
+                    "",
+                    "# Requirements",
+                    "- Must be called with at least one payment (fee and/or funds)",
+                    "- If fees enabled and creating new deposit: first payment amount must be >= (base_fee × number_of_funds)",
+                    "- If updating existing deposit: total fees must be >= (base_fee × total_number_of_funds)",
+                    "",
+                    "# Outcomes",
+                    "- If deposit doesn't exist: creates new deposit with caller as depositor",
+                    "- If deposit exists: appends funds and fees to existing deposit, updates expiration",
+                    "- First payment is consumed as fee (if fees enabled)",
+                    "- Remaining payments are stored as funds",
+                    "",
+                    "# Panics",
+                    "- \"no payment was provided\" if called without payment",
+                    "- \"invalid depositor\" if updating existing deposit and caller is not the depositor",
+                    "- \"fee token mismatch\" if fee token differs from existing deposit's fee token",
+                    "- \"insufficient fees provided\" if total fees don't cover all funds",
+                    "- \"invalid fee token\" if fee token is not configured in contract"
+                ],
+                "name": "payFeeAndFund",
+                "rustMethodName": "pay_fee_and_fund",
+                "mutability": "mutable",
+                "payableInTokens": [
+                    "*"
+                ],
+                "inputs": [
+                    {
+                        "name": "deposit_key",
+                        "type": "array32<u8>"
+                    },
+                    {
+                        "name": "expiration",
+                        "type": "u64",
+                        "specificType": "TimestampMillis"
+                    }
+                ],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Adds funds to an existing deposit without paying additional fees.",
+                    "",
+                    "# Preconditions",
+                    "- Deposit must already exist for the given deposit_key",
+                    "- Caller must be the original depositor",
+                    "- Existing deposit must have sufficient fees to cover the new total number of funds",
+                    "- At least one payment must be provided",
+                    "",
+                    "# Requirements",
+                    "- Must be called with payment (the funds to add)",
+                    "- Only the depositor who created the deposit can call this",
+                    "- Deposit must have been created first (via payFeeAndFund or depositFees)",
+                    "",
+                    "# Outcomes",
+                    "- Payments are appended to the deposit's funds",
+                    "- Expiration timestamp is updated to the new value",
+                    "- No new fees are collected (uses existing fees)",
+                    "",
+                    "# Panics",
+                    "- \"deposit needs to exist before funding, with fees paid\" if deposit doesn't exist",
+                    "- \"invalid depositor\" if caller is not the original depositor",
+                    "- \"insufficient fees provided\" if existing fees don't cover total funds after addition"
+                ],
+                "name": "fund",
+                "mutability": "mutable",
+                "payableInTokens": [
+                    "*"
+                ],
+                "inputs": [
+                    {
+                        "name": "deposit_key",
+                        "type": "array32<u8>"
+                    },
+                    {
+                        "name": "expiration",
+                        "type": "u64",
+                        "specificType": "TimestampMillis"
+                    }
+                ],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Deposits fees for a new or existing deposit without adding funds.",
+                    "",
+                    "This allows paying fees in advance before adding the actual funds,",
+                    "which is required for the forward operation's destination deposit.",
+                    "",
+                    "# Preconditions",
+                    "- Exactly one payment must be provided (the fee)",
+                    "- If updating existing deposit: caller must be the original depositor",
+                    "- Fee token must match existing fee token if deposit already has fees",
+                    "",
+                    "# Requirements",
+                    "- Must be called with a single fungible payment",
+                    "- If updating existing deposit: only the depositor can add more fees",
+                    "",
+                    "# Outcomes",
+                    "- If deposit doesn't exist: creates new deposit with empty funds and zero expiration",
+                    "- If deposit exists: adds fee amount to existing fees (must be same token)",
+                    "- Caller is recorded as depositor for new deposits",
+                    "",
+                    "# Panics",
+                    "- \"invalid depositor\" if updating existing deposit and caller is not the depositor",
+                    "- \"fee token mismatch\" if fee token differs from existing deposit's fee token"
+                ],
+                "name": "depositFees",
+                "rustMethodName": "deposit_fees",
+                "mutability": "mutable",
+                "payableInTokens": [
+                    "*"
+                ],
+                "inputs": [
+                    {
+                        "name": "deposit_key",
+                        "type": "array32<u8>"
+                    }
+                ],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Withdraws an expired deposit back to the depositor.",
+                    "",
+                    "# Preconditions",
+                    "- Deposit must exist for the given deposit_key",
+                    "- Current block timestamp must be greater than the deposit's expiration timestamp",
+                    "",
+                    "# Requirements",
+                    "- Can be called by anyone (not restricted to depositor)",
+                    "- No signature required",
+                    "- No payment required",
+                    "",
+                    "# Outcomes",
+                    "- Deposit is removed from storage",
+                    "- All fees (if any) are transferred to the original depositor",
+                    "- All funds are transferred to the original depositor",
+                    "",
+                    "# Panics",
+                    "- \"non-existent key\" if deposit doesn't exist",
+                    "- \"cannot withdraw, deposit not expired yet\" if expiration timestamp hasn't passed"
+                ],
+                "name": "withdrawExpired",
+                "rustMethodName": "withdraw_expired",
+                "mutability": "mutable",
+                "inputs": [
+                    {
+                        "name": "deposit_key",
+                        "type": "array32<u8>"
+                    }
+                ],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Claims a deposit by providing a valid ED25519 signature.",
+                    "",
+                    "# Preconditions",
+                    "- Deposit must exist for the given deposit_key",
+                    "- Current block timestamp must be less than or equal to the deposit's expiration",
+                    "- Signature must be valid: signed with the private key of deposit_key, over caller's address",
+                    "- If fees are enabled, deposit must have sufficient fees (base_fee × number_of_funds)",
+                    "",
+                    "# Requirements",
+                    "- Valid ED25519 signature proving ownership of deposit_key's private key",
+                    "- No payment required",
+                    "",
+                    "# Outcomes",
+                    "- Deposit is removed from storage",
+                    "- All funds are transferred to the caller",
+                    "- Required fees are collected by the contract",
+                    "- Excess fees (if any) are returned to the original depositor",
+                    "",
+                    "# Panics",
+                    "- \"non-existent key\" if deposit doesn't exist",
+                    "- ED25519 signature verification fails if signature is invalid",
+                    "- \"deposit expired\" if current timestamp is greater than expiration",
+                    "- \"insufficient fees provided\" if fees don't cover all funds"
+                ],
+                "name": "claim",
+                "mutability": "mutable",
+                "inputs": [
+                    {
+                        "name": "deposit_key",
+                        "type": "array32<u8>"
+                    },
+                    {
+                        "name": "signature",
+                        "type": "array64<u8>"
+                    }
+                ],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Forwards funds from one deposit to another existing deposit.",
+                    "",
+                    "# Preconditions",
+                    "- Source deposit must exist for deposit_key",
+                    "- Destination deposit must already exist for forward_deposit_key with fees paid",
+                    "- Current block timestamp must be less than or equal to source deposit's expiration",
+                    "- Signature must be valid: signed with private key of deposit_key, over caller's address",
+                    "- If fees enabled, source deposit must have sufficient fees for its funds",
+                    "- Destination deposit must have sufficient fees for combined funds (existing + forwarded)",
+                    "- Caller must be the depositor of the destination deposit",
+                    "",
+                    "# Requirements",
+                    "- Valid ED25519 signature for source deposit",
+                    "- You may send an additional single fungible payment as fee, which will be added to the destination deposit's fees",
+                    "",
+                    "# Outcomes",
+                    "- Source deposit is removed from storage",
+                    "- Source deposit's funds are appended to destination deposit",
+                    "- Destination deposit's expiration is updated to source deposit's expiration",
+                    "- Required fees from source are collected by the contract",
+                    "- Excess fees from source (if any) are returned to source's original depositor",
+                    "- Any additional fee sent with the forward call is added to the destination deposit's fees",
+                    "",
+                    "# Panics",
+                    "- \"non-existent key\" if source deposit doesn't exist",
+                    "- \"forward deposit needs to exist in advance, with fees paid\" if destination doesn't exist",
+                    "- ED25519 signature verification fails if signature is invalid",
+                    "- \"deposit expired\" if source deposit has expired",
+                    "- \"invalid depositor\" if caller is not the depositor of destination",
+                    "- \"insufficient fees provided\" if combined fees don't cover all funds"
+                ],
+                "name": "forward",
+                "mutability": "mutable",
+                "payableInTokens": [
+                    "*"
+                ],
+                "inputs": [
+                    {
+                        "name": "deposit_key",
+                        "type": "array32<u8>"
+                    },
+                    {
+                        "name": "forward_deposit_key",
+                        "type": "array32<u8>"
+                    },
+                    {
+                        "name": "signature",
+                        "type": "array64<u8>"
+                    }
+                ],
+                "outputs": []
+            },
+            {
+                "docs": [
+                    "Maps a deposit key (ED25519 public key) to its deposit information.",
+                    "",
+                    "Each deposit contains the depositor's address, funds, expiration timestamp, and fees."
+                ],
+                "name": "deposit",
+                "mutability": "readonly",
+                "inputs": [
+                    {
+                        "name": "deposit_key",
+                        "type": "array32<u8>"
+                    }
+                ],
+                "outputs": [
+                    {
+                        "type": "DepositInfo"
+                    }
+                ]
+            }
+        ],
+        "dcdtAttributes": [],
+        "hasCallback": false,
+        "types": {
+            "DepositInfo": {
+                "type": "struct",
+                "fields": [
+                    {
+                        "name": "depositor_address",
+                        "type": "Address"
+                    },
+                    {
+                        "name": "funds",
+                        "type": "List<Payment>"
+                    },
+                    {
+                        "name": "expiration",
+                        "type": "u64"
+                    },
+                    {
+                        "name": "fees",
+                        "type": "Option<FungiblePayment>"
+                    }
+                ]
+            }
+        }
+    },
+    "code": "0061736d0100000001611160027f7f0060017f017f60027f7f017f60000060017f006000017f60047f7f7f7f0060037f7f7f0060037f7f7f017f60047f7f7f7f017f60057f7f7e7f7f017f60017f017e60027f7e006000017e60027e7f0060027f7f017e60047f7f7e7f0002bb062203656e760b7369676e616c4572726f72000003656e760d6d427566666572417070656e64000203656e761b6d616e616765645472616e7366657256616c756545786563757465000a03656e760d6d616e6167656443616c6c6572000403656e76136d616e616765644f776e657241646472657373000403656e761f6d616e61676564476574416c6c5472616e736665727343616c6c56616c7565000403656e76126d427566666572476574417267756d656e74000203656e76126d427566666572417070656e644279746573000803656e76126d616e616765645369676e616c4572726f72000403656e76106d4275666665724765744c656e677468000103656e7619626967496e74476574556e7369676e6564417267756d656e74000003656e761b736d616c6c496e74476574556e7369676e6564417267756d656e74000b03656e760f6765744e756d417267756d656e7473000503656e760e626967496e74536574496e743634000c03656e760a6d4275666665724e6577000503656e76146d427566666572436f707942797465536c696365000903656e760f6d4275666665725365744279746573000803656e7609626967496e74436d70000203656e7609626967496e74416464000703656e76196d42756666657246726f6d426967496e74556e7369676e6564000203656e76176d427566666572546f426967496e74556e7369676e6564000203656e76126d42756666657253746f726167654c6f6164000203656e76136d42756666657253746f7261676553746f7265000203656e7609626967496e744d756c000703656e76146d616e6167656456657269667945643235353139000803656e7613676574426c6f636b54696d657374616d704d73000d03656e7609626967496e74537562000703656e76136d42756666657253657442797465536c696365000903656e760e636865636b4e6f5061796d656e74000303656e760d6d42756666657246696e697368000103656e760a626967496e745369676e000103656e76136d42756666657247657442797465536c696365000903656e76096d4275666665724571000203656e76226d616e616765644d756c74695472616e73666572444344544e465445786563757465000a0366650000010105000605050302050106020105060108040601010600060404040002020806070901000002000700010001020400010100010400000e000000020f020607010101040500010710000402040601050007000000000103030303030303030303030305030100030616037f01418080080b7f0041c186080b7f0041d086080b07b8010f066d656d6f727902000863616c6c4261636b007b05636c61696d007c09636c61696d46656573007d076465706f736974007e0b6465706f73697446656573007f07666f72776172640080010466756e6400810104696e69740082010d706179466565416e6446756e64008301067365744665650084010f7365744665657344697361626c65640085010f7769746864726177457870697265640086010a5f5f646174615f656e6403010b5f5f686561705f6261736503020c01020aa23a650900200020011000000b3002017f017e200128020810242102200129030021032000200128020c102536020c20002003370300200020023602080b0f01017f10262201200010011a20010b1601017f102a22014200100d200120012000101220010b08004101410010300b0900200020011022000b0f002000200142002002200310021a0b0c01017f102a2200100320000b1901017f41b8860841b8860828020041016b220036020020000b1d01017f102a2200100420001029102c04400f0b4192860841241000000b0b0020002001102041004a0b2601017f41c086082d0000220041087145044041c0860820004108723a0000415910050b41590b0d002000102a220010061a20000b2e01017f41b680084117103022042000200110071a200441cd8008410310071a20042002200310071a20041008000b1101017f102a22022000200110101a20020b22002000102e2200100941c00047044041fa8308410941c585084110102f000b20000b7801047f230041106b22002400200041003a000f4100102e220310092201410249044020034100200020016b41106a2001103302402001450d000240024020002d000f0e020201000b41a88208410d41dd8508410d102f000b410121020b200041106a240020020f0b41a88208410d41808008410e102f000b1a00200020012002200310464504400f0b419b810841131000000b6101017f230041106b22012400024002400240200010090e050102020200020b200010094104470d012001410036020c200041002001410c6a410410461a200128020c41d28add8a04470d010b418e8008410b103021000b200141106a240020000b1f002000102e2200100941204704402001200241c585084110102f000b20000b1400100c20004604400f0b41f3800841191000000b920201037f230041206b22042400024002400240024002400240200010380e020102000b20001009450d0220044200370318200442003703102000100941707141104604402000100941104f047f20004100200441106a41101033200428021c220541ff81fc0771410878200541187841ff81fc07717221052004280210220641ff81fc0771410878200641187841ff81fc0771720541000b10390d040b2001200020022003103a0c040b41764200100d200141762002200310280c030b20042000103b2004200429030837031820042004290300370310200441106a200120022003103c2004103d0c020b102a22004200100d200120002002200310280c010b200120052002200310280b200441206a24000b0900200010094104760b13004158418e8008410b10101a41582000102c0b0f002000200142002002200310211a0b5701017f230041306b2202240020024200370328200242003703202001200241206a2201104a0440200241106a2001104b2000200229031837030820002002290310370300200241306a24000f0b41ae8108411d1000000bf20102017e037f230041106b2205240002402000280208220610394504402000290300210410262107200610242106200028020c102521002005200442388620044280fe0383422886842004428080fc0783421886200442808080f80f834208868484200442088842808080f80f832004421888428080fc07838420044228884280fe038320044238888484843702042005200641187841ff81fc0771200641ff81fc0771410878723602002005200041187841ff81fc0771200041ff81fc07714108787236020c20072005411010071a2001200720022003103a0c010b2001200028020c2002200310280b200541106a24000b1a01017f230041106b2201240020002001104d200141106a24000b5401047f230041206b2201240020002802102102200141086a103f200128020c2103200128020821042001200029030837031820012000290300370310200141106a200228020020042003103c200141206a24000b1601017f1026210120001026360204200020013602000b2b01017f230041106b22022400200241086a103f200120002002280208200228020c1037200241106a24000b0e002000200020011042200110430b4601017f230041106b220224002002410036020c20002002410c6a410420011062200228020c2100200241106a2400200041187841ff81fc0771200041ff81fc0771410878720b4f01027f230041106b22032400200341086a2000280200200028020422042001104420032802084101460440200328020c2000200120046a360204200341106a24000f0b2002418c8108410f1045000b3701037f200110092205200249200220036a20054b72450440200120022003100e2206100f4521040b20002006360204200020043602000b2c01017f41aa8508411b10302203200010011a200341cd8008410310071a20032001200210071a20031008000b0f002000200120032002101f4100470b6a01037f230041406a2201240010262102200120001009360214200141003602102001200036020c200141206a21000340200141186a2001410c6a10482001290318420152450440200141306a2203200010232002200310492000103d0c010b0b200141406b240020020b7602027f017e230041206b22022400200020012802042203200128020849047e200242003703182002420037031020012802002003200241106a411010461a2001200341106a3602042002200229031037030020022002290318370308200041086a2002104b42010542000b370300200241206a24000b2301017f230041106b2202240020012002104d20002002411010071a200241106a24000b1f01017f20001009220241104f0440200041002001411010330b2002410f4b0ba50102017e017f20002001280000220341ff81fc0771410878200341187841ff81fc0771723602082000200128000c220341ff81fc0771410878200341187841ff81fc07717236020c20002001290004220242388620024280fe0383422886842002428080fc0783421886200242808080f80f834208868484200242088842808080f80f832002421888428080fc07838420024228884280fe038320024238888484843703000b5801017f230041106b220324002003200241187841ff81fc0771200241ff81fc07714108787236020c2003200141187841ff81fc0771200141ff81fc0771410878723602082000200341086a410810071a200341106a24000ba50102017e017f20012000280208220341ff81fc0771410878200341187841ff81fc0771723600002001200028020c220341ff81fc0771410878200341187841ff81fc07717236000c20012000290300220242388620024280fe0383422886842002428080fc0783421886200242808080f80f834208868484200242088842808080f80f832002421888428080fc07838420024228884280fe038320024238888484843700040b070020001009450b1f01017f200110502102200020013602042000200241ff01714101473602000b14002000101e220041004a20004100486b41016a0b1300200020011011220041004a20004100486b0b2d000240024002402000105041ff017141016b0e020102000b41cb810841301022000b41fb810841161022000b0b0a0020002000200110120b0f01017f102a2201200010131a20010b0d002000102a220010141a20000b1f002001290300504504404191820841171000000b200020012903083703000b0d002000102a220010151a20000b1200416c4101410010101a2000416c10161a0b3201017f10262202200128021410011a20012802182002105a20012903002002105b200141086a2002105c2000200210161a0b9a0101027f230041306b22022400200220001038220341ff81fc07714108782003411878418f80fc0771723602182001200241186a410410071a200220001009360214200241003602102002200036020c200241206a21000340200241186a2002410c6a10482002290318420152450440200228022c20022802282001107620022903202001105b200110772000103d0c010b0b200241306a24000b7801017f230041106b220224002002200042388620004280fe0383422886842000428080fc0783421886200042808080f80f834208868484200042088842808080f80f832000421888428080fc07838420004228884280fe038320004238888484843703082001200241086a410810071a200241106a24000b28002000280200410146044020014101107920002802042000280208200110750f0b2001410010790b0c0020002001105e200110580bb80202067f017e230041306b220224002002200110572203100936021c2002410036021820022003360214200241146a22034120200110432107200320011042210310262106034020030440200241146a22042001105f21052004200110602108200220042001106136022c20022005360228200220083703202006200241206a1049200341016b21030c010b0b200241146a2204200110602108200241003a00202004200241206a41012001106202400240024020022d002022040e020201000b200141dd8508410d1045000b200241086a200241146a20011063200228020c210320022802082105410121040b200228021c2002280218470440200141808008410e1045000b2000200636021820002007360214200020033602102000200536020c2000200436020820002008370300200241306a24000b0a0020002001104110340b840102017e017f230041106b22032400200342003703082000200341086a41082001106220032903082102200341106a2400200242388620024280fe0383422886842002428080fc0783421886200242808080f80f834208868484200242088842808080f80f832002421888428080fc07838420024228884280fe038320024238888484840b3f01017f230041106b22022400200241086a2000200110411055104f2002280208410171450440200141fb810841161045000b200228020c200241106a24000b3901017f2000280208200028020422046b20024904402003418c8108410f1045000b200028020020042001200210332000200220046a3602040b1e01017f20012002105f21032000200120021061360204200020033602000b7001047f230041106b22012400200141003a000f20001057220410092202410249044020044100200120026b41106a2002103302402002450d000240024020012d000f0e020201000b200041dd8508410d1045000b410121030b200141106a240020030f0b200041808008410e1045000b7101057f230041206b2201240020001057210210262103200120021009220436021c200141003602182001200236021403402004200546450440200141086a200141146a2000106320032001280208200128020c104c20012802182105200128021c21040c010b0b200141206a240020030b0e002000416710151a41671009450b1400106841ea8508410120001b2000103010161a0b0a0041eb8508410c10300b0d002000106a2001105410161a0b5301037f230041106b22012400418b8608410710302102200120001009220341ff81fc0771410878200341187841ff81fc07717236020c20022001410c6a410410071a2002200010011a200141106a240020020b4500024020002802084101460440200028020c2001102c450d012000280210200210530f0b200020023602102000200136020c200041013602080f0b418c830841121027000b200020012000280214106d200020023703002000280218200310011a2000106e0b150020012000102c45044041e9830841111027000b0b4a01017f02400240106810644504402000280208450d01200028020c2000280218106f2101200028021020011051c04100480d020b0f0b41b8830841101027000b419e8308411a1027000b5a01017f230041106b22022400200110382101200241086a2000106a10571055104f200228020841017145044041d8830841111027000b200228020c210041752001ad100d200020004175101720001052200241106a240020000b1400200010664504400f0b41c8830841101027000bb10501087f230041e0006b220424002001107222051070200120032002102410181a200441086a2005105d024002400240024002401019200429030854044020042802102105200441003602102004280218210720042802142102106810640d032005410171450d04200441346a2103200441d4006a2105200441386a21080240200720022004280220106f2206105141ff017122010e020302000b419e8308411a1027000b41968408410f1027000b102a220120072006101a2001105220021024210720042006360254200420023602382004412c6a2103200441306a210541012102200441346a21080b200520073602002003200136020020082002360200200428023021022004280254210820042802342105200428022c21072004280238210620041073220910652203100936025c410021012004410036025820042003360254024002400340200441386a200441d4006a107420042802384101470d01200428023c2006102c450440200141016a21010c010b0b20044200370338200310092001410374220141086a490d0420032001200441386a220a410810332004280238210b200428023c220641ff81fc0771410878200641187841ff81fc077172200810532004200636023c2004200b360238200320014108200a101b1a0c010b20032006102420081025104c0b1026210120042003100936025c20044100360258200420033602540340200441386a200441d4006a10742004280238410147450440200428023c2004280240200110750c010b0b2009200110161a0b2005410146044020042007360244200420023602402004420037033820042004411c6a360248200441386a103e0b20002004290320370318200020042903183703102000200429031037030820002004290308370300200441e0006a24000f0b41b8830841101027000b41ae8108411d1000000b1501017f41848608410710302201200010011a20010b0a0041f78508410d10300b7702017f017e230041106b22022400200241076a20011078200020022d0007047f200020022900082203a7220141ff81fc0771410878200141187841ff81fc07717236020420002003422088a7220141ff81fc0771410878200141187841ff81fc07717236020841010541000b360200200241106a24000b0e002000200210762001200210770b4701027f230041106b22022400200220001009220341ff81fc0771410878200341187841ff81fc07717236020c20012002410c6a410410071a2001200010011a200241106a24000b0a0020001054200110760b5a01037f230041106b22022400200020012802042203200128020849047f2002420037030820012802002003200241086a410810461a2001200341086a3602042000200229030837000141010541000b3a0000200241106a24000b2701017f230041106b22022400200220013a000f20002002410f6a410110071a200241106a24000b7401027f230041106b220124002000280204220220002802084904402001410036020c200028020020022001410c6a410410461a2000200241046a360204200128020c2100200141106a2400200041187841ff81fc0771200041ff81fc0771410878720f0b41d58508410841d080084111102f000b02000b4301037f230041206b22002400101c410210362000410041818308410b10354101103110292201107120002802182202104e4504402001200210400b200041206a24000bdb0102047f017e230041306b22002400101c102b410010361073220210652101200210582001100904401026210220002001100936021c20004100360218200020013602140340200041206a2203200041146a107820002d0020410147450440200029002121042000420037032020002004a7220141ff81fc0771410878200141187841ff81fc07717236022820002004422088a7220141ff81fc0771410878200141187841ff81fc07717236022c2002200310490c010b0b10292101200041086a103f200220012000280208200028020c10370b200041306a24000b5a01027f230041206b22002400101c410110362000410041818308410b10351072105e4101410010302201200028021410011a20002802182001105a20002903002001105b200041086a2001105c2001101d1a200041206a24000bd70101067f230041e0006b2200240041011036410041818308410b10352103102d220110384101460440200041206a22022001103b200041106a220120021023200041086a20011056200028020c2101200028020821042002103d10292102027f2003107222031066450440200041406b22052003105e20022000280254106d200520042001106b20050c010b2000102636023820002002360234200020013602302000200436022c2000410136022820004200370320200041206a0b2101200320011059200041e0006a24000f0b41998008411d1000000bd00202067f017e230041b0016b2200240041031036410041818308410b10352103410141838408411310352102410210312104024002400240102d220110380e020201000b41998008411d1000000b200041186a2001103b420121060b2000200637031020001029220136022c200041306a220520032004200110710240200028023845044020021072220310660d0120002000280248220236027420002000290310370350200020002903183703582000200029032037036020002000412c6a36026c2000200041af016a36026820002005360270200041f8006a22012003105e2001200028022c20002903302002106c2000290350420151044020004198016a2204200041d8006a22021023200041086a2004105620012000280208200028020c106b2002103d0b2003200041f8006a1059200041b0016a24000f0b41cd840841241027000b41f1840841391027000b5c02047f017e230041206b2200240041021036410041818308410b10354101100b2104102d1047210210292103107222011066044041cc820841351027000b20002001105e2000200320042002106c200120001059200041206a24000b950201087f230041106b22002400101c41bc8608100c36020041bc860828020041004c044041d0800841111000000b103220004101360204230041106b2203240010262104200041046a22062802002101034041bc860828020020014a04402006200141016a220236020020032001102e220141ff81fc0771410878200141187841ff81fc07717236020c20042003410c6a410410071a200221010c010b0b200341106a240020042101200028020441bc860828020048044041e1800841121000000b1067200020011009220236020c20004100360208200020013602040340200220074b0440200041046a107a10241034200041046a107a10551069200028020c2102200028020821070c010b0b200041106a24000be50202087f017e230041e0006b2200240041021036410041818308410b103521044101100b2108024002400240102d10472201104e45044010681064450d01200121020c020b41b5820841171027000b200110382203450d0120004200370328200042003703202001200041206a2202104a450d0141012105200041106a2002104b1026210220034101470440200041086a20014110200341047441106b10442000280208410171450d022002200028020c10011a0b2000200041106a105620002802042103200028020021060b10292101027f2004107222041066450440200041406b22072004105e20012000280254106d20050440200720062003106b0b200020083703402000280258200210011a200041406b0c010b2000200236023820002001360234200020033602302000200636022c2000200536022820002008370320200041206a0b2201106e200420011059200041e0006a24000f0b41ae8108411d1000000b1e01017f101c102b410210364100102e10344101102a2200100a200010690b0e00101c102b41011036103210670b8c0101027f230041406a22002400101c41011036410041818308410b1035107222011070200041086a2001105d101920002903085a044020002802104101460440200020002902143703302000420037032820002000411c6a360238200041286a103e0b2000280220104e450440200028021c200028022010400b200041406b24000f0b41a5840841281027000b0bca060200418080080bb606696e70757420746f6f206c6f6e67524557412d303030303030696e636f7272656374206e756d626572206f66207472616e7366657273617267756d656e74206465636f6465206572726f722028293a20746f6f2066657720617267756d656e7473746f6f206d616e7920617267756d656e747377726f6e67206e756d626572206f6620617267756d656e7473696e70757420746f6f2073686f7274736c696365206f7574206f6620626f756e64734d616e6167656456656320696e646578206f7574206f662072616e676563616e6e6f74207375627472616374206265636175736520726573756c7420776f756c64206265206e656761746976657a65726f2076616c7565206e6f7420616c6c6f77656466756e6769626c6520746f6b656e206578706563746564666565735f64697361626c65646e6f207061796d656e74207761732070726f76696465646465706f736974206e6565647320746f206578697374206265666f72652066756e64696e672c2077697468206665657320706169646465706f7369745f6b657966656520746f6b656e206d69736d61746368696e73756666696369656e7420666565732070726f76696465646e6f20666565732070726f76696465646e6f6e2d6578697374656e74206b6579696e76616c69642066656520746f6b656e696e76616c6964206465706f7369746f727369676e6174757265666f72776172645f6465706f7369745f6b65796465706f736974206578706972656463616e6e6f742077697468647261772c206465706f736974206e6f74206578706972656420796574666565732073686f756c6420626520656d707479206174207468697320706f696e742031666f7277617264206465706f736974206e6565647320746f20657869737420696e20616476616e63652c20776974682066656573207061696473746f72616765206465636f6465206572726f7220286b65793a20626164206172726179206c656e6774687661722061726773696e76616c69642076616c7565016665657344697361626c6564636f6c6c6563746564466565736465706f73697462617365466565456e64706f696e742063616e206f6e6c792062652063616c6c6564206279206f776e65720041b886080b0438ffffff",
+    "report": {
+        "imports": [
+            "bigIntAdd",
+            "bigIntCmp",
+            "bigIntGetUnsignedArgument",
+            "bigIntMul",
+            "bigIntSetInt64",
+            "bigIntSign",
+            "bigIntSub",
+            "checkNoPayment",
+            "getBlockTimestampMs",
+            "getNumArguments",
+            "mBufferAppend",
+            "mBufferAppendBytes",
+            "mBufferCopyByteSlice",
+            "mBufferEq",
+            "mBufferFinish",
+            "mBufferFromBigIntUnsigned",
+            "mBufferGetArgument",
+            "mBufferGetByteSlice",
+            "mBufferGetLength",
+            "mBufferNew",
+            "mBufferSetByteSlice",
+            "mBufferSetBytes",
+            "mBufferStorageLoad",
+            "mBufferStorageStore",
+            "mBufferToBigIntUnsigned",
+            "managedCaller",
+            "managedGetAllTransfersCallValue",
+            "managedMultiTransferDCDTNFTExecute",
+            "managedOwnerAddress",
+            "managedSignalError",
+            "managedTransferValueExecute",
+            "managedVerifyEd25519",
+            "signalError",
+            "smallIntGetUnsignedArgument"
+        ],
+        "isMemGrow": false,
+        "eiCheck": {
+            "eiVersion": "1.5",
+            "ok": true
+        },
+        "codeReport": {
+            "path": "../output/digital-cash.wasm",
+            "size": 9566,
+            "hasAllocator": false,
+            "hasPanic": "None"
+        }
+    }
+}
